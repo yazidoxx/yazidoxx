@@ -294,9 +294,8 @@ def hero():
 <path d="M296 106v110" stroke="{RULE}" stroke-width="1.5"/>
 <image x="316" y="110" width="260" height="101.4" href="data:image/png;base64,{logo}"><title>BIH QUEST Center for Responsible Research</title></image>
 </g>
-<g class="up" {after(.35)} {SANS} font-size="18" fill="{SOFT}"><text x="44" y="283">I develop automated screening tools to detect</text>
-<text x="44" y="348">in clinical trial publications.</text></g>
-<text class="up" {after(.55)} x="43" y="316" {SERIF} font-style="italic" font-size="27" letter-spacing="-.3" fill="{GREEN}">{escape(DETECTS)}</text>
+<g class="up" {after(.35)} {SANS} font-size="18" fill="{SOFT}"><text x="44" y="283">I develop automated screening tools to detect</text></g>
+<text class="up" {after(.55)} x="43" y="316" {SERIF} font-style="italic" font-size="27" letter-spacing="-.3" fill="{GREEN}">{escape(DETECTS)}<tspan x="43" dy="32">in clinical trial publications.</tspan></text>
 <text class="in" {after(.6)} x="44" y="381" {SANS} font-size="13.5" fill="{MUTED}">{escape(PLACE)}</text>"""
     save("hero", WIDTH, height, body, ["serif", "italic", "sans", "mono"],
          f"Yazid Zalai. PhD student and research assistant, {PLACE}. I develop automated screening tools "
