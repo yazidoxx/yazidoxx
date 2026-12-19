@@ -266,6 +266,8 @@ ART = {"scan": scan, "shelf": shelf, "network": network, "pipeline": pipeline}
 # ---- cards ------------------------------------------------------------------------
 def hero():
     height = 400
+    # Source: https://github.com/quest-bih/dashboard/blob/4f91a2f37e0b221bf8524bf12d5aad997cf2c0e7/shiny_app/www/BIH-QUEST_Logo_2021_rgb_large.png
+    logo = base64.b64encode((ROOT / "logos" / "bih-quest.png").read_bytes()).decode()
     rows = (ROOT / "data" / "portrait.txt").read_text().splitlines()
     cols = max(map(len, rows))
     art_h = 352
@@ -286,6 +288,10 @@ def hero():
 <text class="in" x="44" y="58" {MONO} font-size="13" letter-spacing=".6" fill="{GREEN}">{escape(ROLE)}</text>
 <text class="up" {after(.1)} x="41" y="154" {SERIF} font-size="92" letter-spacing="-2.2" fill="{INK}">Yazid</text>
 <text class="up" {after(.2)} x="41" y="234" {SERIF} font-style="italic" font-size="92" letter-spacing="-2.2" fill="{GREEN}">Zalai</text>
+<g class="in" {after(.3)} transform="translate(315 111)">
+<clipPath id="quest"><rect width="260" height="101.4" rx="{RADIUS}"/></clipPath>
+<image width="260" height="101.4" clip-path="url(#quest)" href="data:image/png;base64,{logo}"><title>BIH QUEST Center for Responsible Research</title></image>
+</g>
 <g class="up" {after(.35)} {SANS} font-size="18" fill="{SOFT}"><text x="44" y="283">I develop automated screening tools to detect</text>
 <text x="44" y="348">in clinical trial publications.</text></g>
 <text class="up" {after(.55)} x="43" y="316" {SERIF} font-style="italic" font-size="27" letter-spacing="-.3" fill="{GREEN}">{escape(DETECTS)}</text>
