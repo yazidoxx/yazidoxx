@@ -278,7 +278,9 @@ def hero():
         f'<text class="in" {after(0.2 + i * 0.012)} xml:space="preserve" x="{left:.1f}" '
         f'y="{height - art_h + (i + 0.8) * line:.2f}" textLength="{art_w:.1f}">{escape(row.ljust(cols)).replace(" ", "&#160;")}</text>'
         for i, row in enumerate(rows))
-    css = "@keyframes sweep{from{transform:translateY(-140px)}to{transform:translateY(420px)}}"
+    # Blend the white background of the supplied wordmark into the card, including during the fade.
+    css = (".quest{mix-blend-mode:multiply}"
+           "@keyframes sweep{from{transform:translateY(-140px)}to{transform:translateY(420px)}}")
     body = f"""{panel(WIDTH, height)}
 <clipPath id="c">{panel(WIDTH, height)}</clipPath>
 <linearGradient id="s" x2="0" y2="1"><stop stop-color="{PAPER}" stop-opacity="0"/><stop offset=".85" stop-color="{PAPER}" stop-opacity=".9"/><stop offset="1" stop-color="{PAPER}" stop-opacity="0"/></linearGradient>
@@ -288,9 +290,9 @@ def hero():
 <text class="in" x="44" y="58" {MONO} font-size="13" letter-spacing=".6" fill="{GREEN}">{escape(ROLE)}</text>
 <text class="up" {after(.1)} x="41" y="154" {SERIF} font-size="92" letter-spacing="-2.2" fill="{INK}">Yazid</text>
 <text class="up" {after(.2)} x="41" y="234" {SERIF} font-style="italic" font-size="92" letter-spacing="-2.2" fill="{GREEN}">Zalai</text>
-<g class="in" {after(.3)} transform="translate(315 111)">
-<clipPath id="quest"><rect width="260" height="101.4" rx="{RADIUS}"/></clipPath>
-<image width="260" height="101.4" clip-path="url(#quest)" href="data:image/png;base64,{logo}"><title>BIH QUEST Center for Responsible Research</title></image>
+<g class="in quest" {after(.3)}>
+<path d="M296 106v110" stroke="{RULE}" stroke-width="1.5"/>
+<image x="316" y="110" width="260" height="101.4" href="data:image/png;base64,{logo}"><title>BIH QUEST Center for Responsible Research</title></image>
 </g>
 <g class="up" {after(.35)} {SANS} font-size="18" fill="{SOFT}"><text x="44" y="283">I develop automated screening tools to detect</text>
 <text x="44" y="348">in clinical trial publications.</text></g>
