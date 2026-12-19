@@ -1,0 +1,200 @@
+[
+ {
+  "section": "Title and Abstract",
+  "items": [
+   {
+    "num": "1a",
+    "title": "Identification as a randomised trial"
+   },
+   {
+    "num": "1b",
+    "title": "Structured summary of the trial"
+   }
+  ]
+ },
+ {
+  "section": "Open Science / Other Information",
+  "items": [
+   {
+    "num": "2",
+    "title": "Trial registration"
+   },
+   {
+    "num": "3",
+    "title": "Protocol and SAP accessibility"
+   },
+   {
+    "num": "4",
+    "title": "Data sharing"
+   },
+   {
+    "num": "5a",
+    "title": "Funding and role of funders"
+   },
+   {
+    "num": "5b",
+    "title": "Conflicts of interest"
+   }
+  ]
+ },
+ {
+  "section": "Introduction",
+  "items": [
+   {
+    "num": "6",
+    "title": "Scientific background and rationale"
+   },
+   {
+    "num": "7",
+    "title": "Specific objectives"
+   }
+  ]
+ },
+ {
+  "section": "Methods",
+  "items": [
+   {
+    "num": "8",
+    "title": "Patient and public involvement"
+   },
+   {
+    "num": "9",
+    "title": "Trial design"
+   },
+   {
+    "num": "10",
+    "title": "Changes to trial after commencement"
+   },
+   {
+    "num": "11",
+    "title": "Settings and locations"
+   },
+   {
+    "num": "12a",
+    "title": "Eligibility criteria for participants"
+   },
+   {
+    "num": "12b",
+    "title": "Site and provider eligibility criteria"
+   },
+   {
+    "num": "13",
+    "title": "Intervention and comparator"
+   },
+   {
+    "num": "14",
+    "title": "Outcomes"
+   },
+   {
+    "num": "15",
+    "title": "Harms definition and assessment"
+   },
+   {
+    "num": "16a",
+    "title": "Sample size determination"
+   },
+   {
+    "num": "16b",
+    "title": "Interim analyses and stopping guidelines"
+   },
+   {
+    "num": "17a",
+    "title": "Sequence generation"
+   },
+   {
+    "num": "17b",
+    "title": "Randomisation type and restrictions"
+   },
+   {
+    "num": "18",
+    "title": "Allocation concealment"
+   },
+   {
+    "num": "19",
+    "title": "Implementation / access to allocation sequence"
+   },
+   {
+    "num": "20a",
+    "title": "Who was blinded"
+   },
+   {
+    "num": "20b",
+    "title": "Blinding method"
+   },
+   {
+    "num": "21a",
+    "title": "Statistical methods"
+   },
+   {
+    "num": "21b",
+    "title": "Analysis populations"
+   },
+   {
+    "num": "21c",
+    "title": "Missing data handling"
+   },
+   {
+    "num": "21d",
+    "title": "Additional analyses"
+   }
+  ]
+ },
+ {
+  "section": "Results",
+  "items": [
+   {
+    "num": "22a",
+    "title": "Participant flow (CONSORT flow diagram)"
+   },
+   {
+    "num": "22b",
+    "title": "Losses and exclusions after randomisation"
+   },
+   {
+    "num": "23a",
+    "title": "Recruitment and follow-up dates"
+   },
+   {
+    "num": "23b",
+    "title": "Why the trial ended or was stopped"
+   },
+   {
+    "num": "24a",
+    "title": "Intervention as actually administered"
+   },
+   {
+    "num": "24b",
+    "title": "Concomitant care"
+   },
+   {
+    "num": "25",
+    "title": "Baseline characteristics"
+   },
+   {
+    "num": "26",
+    "title": "Primary and secondary outcomes"
+   },
+   {
+    "num": "27",
+    "title": "Harms results"
+   },
+   {
+    "num": "28",
+    "title": "Other analyses"
+   }
+  ]
+ },
+ {
+  "section": "Discussion",
+  "items": [
+   {
+    "num": "29",
+    "title": "Interpretation"
+   },
+   {
+    "num": "30",
+    "title": "Limitations"
+   }
+  ]
+ }
+]
