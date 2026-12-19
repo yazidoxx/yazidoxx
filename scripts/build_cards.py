@@ -267,7 +267,9 @@ ART = {"scan": scan, "shelf": shelf, "network": network, "pipeline": pipeline}
 def hero():
     height = 400
     # Source: https://github.com/quest-bih/dashboard/blob/4f91a2f37e0b221bf8524bf12d5aad997cf2c0e7/shiny_app/www/BIH-QUEST_Logo_2021_rgb_large.png
-    logo = base64.b64encode((ROOT / "logos" / "bih-quest.png").read_bytes()).decode()
+    quest = base64.b64encode((ROOT / "logos" / "bih-quest.png").read_bytes()).decode()
+    # The consortium's own logo (as on https://www.share-ctd.eu), transparent background.
+    share = base64.b64encode((ROOT / "logos" / "share-ctd.png").read_bytes()).decode()
     rows = (ROOT / "data" / "portrait.txt").read_text().splitlines()
     cols = max(map(len, rows))
     art_h = 352
@@ -291,9 +293,10 @@ def hero():
 <text class="up" {after(.1)} x="41" y="154" {SERIF} font-size="92" letter-spacing="-2.2" fill="{INK}">Yazid</text>
 <text class="up" {after(.2)} x="41" y="234" {SERIF} font-style="italic" font-size="92" letter-spacing="-2.2" fill="{GREEN}">Zalai</text>
 <g class="in quest" {after(.3)}>
-<path d="M296 106v110" stroke="{RULE}" stroke-width="1.5"/>
-<image x="316" y="110" width="260" height="101.4" href="data:image/png;base64,{logo}"><title>BIH QUEST Center for Responsible Research</title></image>
+<path d="M296 88v148" stroke="{RULE}" stroke-width="1.5"/>
+<image x="316" y="66" width="260" height="101.4" href="data:image/png;base64,{quest}"><title>BIH QUEST Center for Responsible Research</title></image>
 </g>
+<image class="in" {after(.4)} x="336" y="168" width="220" height="70" href="data:image/png;base64,{share}"><title>SHARE-CTD: Cooperate to share and gain</title></image>
 <g class="up" {after(.35)} {SANS} font-size="18" fill="{SOFT}"><text x="44" y="283">I develop automated screening tools to detect</text></g>
 <text class="up" {after(.55)} x="43" y="316" {SERIF} font-style="italic" font-size="27" letter-spacing="-.3" fill="{GREEN}">{escape(DETECTS)}<tspan x="43" dy="32">in clinical trial publications.</tspan></text>"""
     save("hero", WIDTH, height, body, ["serif", "italic", "sans", "mono"],
