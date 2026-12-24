@@ -1,72 +1,38 @@
 #!/usr/bin/env python3
-"""Draw the profile README's cards as animated SVGs in cards/.
+"""Build the profile's self-contained SVGs with the Python standard library.
 
-    python scripts/build_cards.py        (standard library only)
-
-GitHub shows the cards through <img>, so each file is self-contained: CSS
-animation only, fonts embedded, no scripts and no outside requests. Text is
-edited in the constants below; the checklist comes from data/consort-2025.json
-and the portrait from data/portrait.txt (see make_portrait.py).
+Run python scripts/build_cards.py after editing the cards. The split grids in
+data/focus.svg and data/connect.svg show both layouts side by side, with shared
+artwork in defs. Edit the other sections here. Portrait and checklist data live
+in data/portrait.txt and data/consort-2025.json.
 """
 import base64
 import json
 import pathlib
+import xml.etree.ElementTree as ET
 from html import escape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "cards"
+DATA = ROOT / "data"
+NS = "http://www.w3.org/2000/svg"
+ET.register_namespace("", NS)
 
-# ---- content ------------------------------------------------------------------
 ROLE = "PhD STUDENT & RESEARCH ASSISTANT"
 PLACE = "QUEST Center, Berlin Institute of Health at Charité"
-DETECTS = "data sharing, data reuse and CONSORT adherence"
-
-# Keep phrases together in the fixed SVG layouts. Newlines mark normal
-# breaks. A | supplies alternate phone breaks. Use both for a shared break.
-WORKING = dict(
-    look="green", title=("Currently", "working on"), art="scan",
-    lead="Developing automated screening tools|to detect data sharing,\n"
-         "data reuse, and|adherence to CONSORT reporting guidelines\n|"
-         "in clinical trial publications.",
-    text="My research focuses on improving transparency|and reproducibility in\n"
-         "clinical trials through|meta-research and AI-driven literature screening.")
-LEARNING = dict(
-    look="amber", title=("Currently", "learning"), art="shelf",
-    points=["Advanced machine learning for\nliterature reviews",
-            "AI-driven text mining methods\nfor biomedical research",
-            "Best practices for systematic\nreviews in clinical research"])
-COLLABORATE = dict(
-    look="plum", title=("Let's", "collaborate on"), art="network",
-    points=["Automated literature screening\nfor clinical trial publications",
-            "Data-sharing practices across\nclinical studies",
-            "Meta-research on the quality of\nclinical trial reporting"],
-    invite="Working on open science and\nresponsible research practices?",
-    action="Let's connect")
-HELP = dict(
-    look="ink", title=("Looking for", "help with"), art="pipeline",
-    points=["Enhancing machine learning models\nfor automated manuscript screening",
-            "Integrating AI-driven tools\ninto|existing pipelines",
-            "Expanding automated detection of|data-sharing practices\nin clinical|trial repositories"])
-
-PAPER_TITLE = "Supporting reanalysis and reuse of clinical trial data: a case study"
-PAPER_CITE = "Burgwinkel C, Chiam HC, Tai KH, et al., including Zalai Y. Trials 2026;27:351."
-
-REPOS = [  # file, name, text, footer
-    ("quest-pdf-tools", "quest-pdf-tools", "Layout detection and section, table and figure extraction for scientific PDFs.", "Python"),
-    ("scicitecheck", "SciCiteCheck", "Looks up cited datasets in 16 repositories and reports if they are accessible.", "Python, R"),
-    ("datathlon1", "datathlon1", "R code reproducing the tables and figures of the CAO/ARO/AIO-04 trial.", "R, Quarto"),
+MISSION = "I build tools to screen clinical trial reports for"
+DETECTS = ("data sharing, reuse and", "CONSORT adherence.")
+PAPER_TITLE = ("Supporting reanalysis and reuse", "of clinical trial data: a case study")
+AUTHORS = ("Burgwinkel C, Chiam HC, Tai KH,", "et al., including")
+REPOS = [  # file, title, description lines, languages, accent
+    ("quest-pdf-tools", "quest-pdf-tools", ("Extract sections, tables and", "figures from scientific PDFs."), "Python", "#0c6b52"),
+    ("scicitecheck", "SciCiteCheck", ("Check access to cited datasets", "across 16 repositories."), "Python, R", "#6a2c5b"),
+    ("datathlon1", "datathlon1", ("Reproduce tables and figures", "from the CAO/ARO/AIO-04 trial."), "R, Quarto", "#d6920c"),
 ]
 
-# ---- look -----------------------------------------------------------------------
-PAPER, INK, SOFT, MUTED, RULE = "#eef1ee", "#14211d", "#3c4a45", "#5f6d68", "#d3dad5"
+PAPER, INK, SOFT, RULE = "#eef1ee", "#14211d", "#3c4a45", "#d6deda"
 GREEN, PLUM, AMBER = "#0c6b52", "#6a2c5b", "#f0b43c"
-LOOKS = {  # background, main text, secondary text, accent
-    "paper": (PAPER, INK, SOFT, GREEN), "ink": (INK, "#ffffff", "#d5dfda", AMBER),
-    "green": (GREEN, "#ffffff", "#e3f1ec", AMBER), "plum": (PLUM, "#ffffff", "#f3e6f0", AMBER),
-    "amber": (AMBER, INK, "#33301d", INK),
-}
-
-WIDTH, PHONE, GAP, RADIUS, PAD = 880, 400, 12, 14, 24
+WIDTH, PHONE, GAP, RADIUS = 880, 400, 12, 14
 THIRD = (WIDTH - 2 * GAP) / 3
 
 SERIF = "font-family=\"Newsreader, Georgia, serif\""
@@ -80,45 +46,29 @@ FONTS = {
     "mono": ("IBM Plex Mono", "normal", 400, "plexmono-400"),
 }
 
-# Every element's plain attributes describe the finished card. Animations play once
-# on load and lead up to it, so reduced motion (or no support) still shows it all.
-CSS = """
-@keyframes up{from{opacity:0;transform:translateY(14px)}}
-@keyframes in{from{opacity:0}}
-.up{animation:up .7s cubic-bezier(.2,.7,.2,1) backwards}
-.in{animation:in .6s ease-out backwards}
-.box{transform-box:fill-box;transform-origin:center}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-"""
 
-
-def after(seconds):
-    return f'style="animation-delay:{seconds:.2f}s"'
-
-
-def play(name, seconds, delay=0.0, ease="linear"):
-    """Play an animation once; before it starts its first frame shows, after it the finished card."""
-    return f'style="animation:{name} {seconds:.2f}s {ease} {delay:.2f}s backwards"'
+def encoded(path):
+    return base64.b64encode(path.read_bytes()).decode("ascii")
 
 
 def font_css(keys):
-    css = ""
+    rules = []
     for key in keys:
         family, style, weight, name = FONTS[key]
-        data = base64.b64encode((ROOT / "fonts" / f"{name}.woff2").read_bytes()).decode()
-        css += (f"@font-face{{font-family:'{family}';font-style:{style};font-weight:{weight};"
-                f"src:url(data:font/woff2;base64,{data}) format('woff2')}}")
-    return css
+        data = encoded(ROOT / "fonts" / f"{name}.woff2")
+        rules.append(f"@font-face{{font-family:'{family}';font-style:{style};font-weight:{weight};"
+                     f"src:url(data:font/woff2;base64,{data}) format('woff2')}}")
+    return "\n".join(rules)
 
 
-def fit(text, width, size):
-    """Wrap text to a pixel width, using IBM Plex Sans's average letter width."""
-    limit, lines = int(width / (size * 0.49)), [""]
-    for word in text.split():
-        if lines[-1] and len(lines[-1]) + len(word) + 1 > limit:
-            lines.append("")
-        lines[-1] = f"{lines[-1]} {word}".strip()
-    return lines
+def font_notices(keys):
+    # Keep the license with each image, including when downloaded on its own.
+    notices = []
+    for name, members in (("Newsreader", {"serif", "italic"}), ("IBMPlex", {"sans", "bold", "mono"})):
+        if members.intersection(keys):
+            notices.append((ROOT / "fonts" / f"OFL-{name}.txt").read_text(encoding="utf-8"))
+    text = "\n".join(line.rstrip() for block in notices for line in block.splitlines())
+    return escape(text, quote=False)
 
 
 def paragraph(lines, x, y, leading, attrs):
@@ -136,464 +86,279 @@ def save(name, width, height, body, fonts, label, css="", column=None, below=GAP
     if column is not None:
         canvas = WIDTH / 3
         body = f'<g transform="translate({column * GAP / 3:.2f} 0)">{body}</g>'
-    OUT.mkdir(exist_ok=True)
-    (OUT / f"{name}.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {canvas:.2f} {height + below}" '
-        f'width="{canvas:.2f}" height="{height + below}" role="img" aria-label="{escape(label)}">'
-        f"<style>{font_css(fonts)}{css}{CSS}</style>{body}</svg>\n")
+    styles = font_css(fonts) + "\n" + css.strip() + "\n@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+    image = (f'<svg xmlns="{NS}" viewBox="0 0 {canvas:.2f} {height + below}" '
+             f'width="{canvas:.2f}" height="{height + below}" role="img" aria-label="{escape(label)}">\n'
+             f'<style>{styles}</style>\n{body}\n<metadata>\n{font_notices(fonts)}\n</metadata>\n</svg>\n')
+    ET.fromstring(image)  # Catch malformed markup before overwriting a working card.
+    (OUT / f"{name}.svg").write_bytes(image.encode("utf-8"))
 
 
-# ---- illustrations ----------------------------------------------------------
-# Each takes the space it may use and the card's look, and returns (svg, css).
-ART_HEIGHT = {"scan": 214, "shelf": 118, "network": 112, "pipeline": 112}
-
-
-def scan(w, look):
-    """A paper is read top to bottom; each thing the tools look for lights up when found."""
-    _, ink, _, accent = LOOKS[look]
-    h, start, length = ART_HEIGHT["scan"], .7, 2.8
-    page = min(200, w * 0.37)
-    chip_x = page + (64 if w > 450 else 26)
-    chip_w, chip_h = w - chip_x, 50
-    widths = [.82, .55, 0, .95, .88, .97, .6, 0, .92, .97, .84, .95, .5]
-    targets = {4: "Data sharing", 8: "Data reuse", 11: "CONSORT adherence"}
-    svg = f'<rect width="{page:.1f}" height="{h}" rx="6" fill="#fff"/>'
-    for i, part in enumerate(widths):
-        y = 18 + i * 14.6
-        if part:
-            svg += (f'<rect x="16" y="{y:.1f}" width="{(page - 32) * part:.1f}" height="{7 if i < 2 else 5}" rx="2.5" '
-                    f'fill="{"#8d9a95" if i < 2 else "#cfd8d4"}"/>')
-    for k, (i, word) in enumerate(targets.items()):
-        y = 18 + i * 14.6 + 2.5
-        chip_y = k * (h - chip_h) / 2
-        mid = chip_y + chip_h / 2
-        hit = start + y / h * length  # the moment the scan line reaches this passage
-        svg += (f'<rect x="{chip_x:.1f}" y="{chip_y}" width="{chip_w:.1f}" height="{chip_h}" rx="8" fill="#fff" fill-opacity=".12"/>'
-                f'<g {play("in", .3, hit)}><rect x="11" y="{y - 7:.1f}" width="{page - 22:.1f}" height="14" rx="4" fill="{accent}" fill-opacity=".55"/>'
-                f'<path d="M{page - 11:.1f} {y:.1f}H{page + (chip_x - page) / 2:.1f}V{mid}H{chip_x:.1f}" fill="none" stroke="{accent}" stroke-width="2" stroke-linejoin="round"/>'
-                f'<rect x="{chip_x:.1f}" y="{chip_y}" width="{chip_w:.1f}" height="{chip_h}" rx="8" fill="none" stroke="{accent}" stroke-width="2"/></g>'
-                f'<circle cx="{chip_x + 25:.1f}" cy="{mid}" r="10" fill="none" stroke="{ink}" stroke-opacity=".5" stroke-width="1.5"/>'
-                f'<g class="box" {play("tick", .45, hit + .15, "ease-out")}><circle cx="{chip_x + 25:.1f}" cy="{mid}" r="11" fill="{accent}"/>'
-                f'<path d="M{chip_x + 20:.1f} {mid + .5}l3.6 3.8 6.6-7.6" fill="none" stroke="{INK}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>'
-                f'<text x="{chip_x + 45:.1f}" y="{mid + 5.5}" {SANS} font-weight="600" font-size="{16 if w > 450 else 14}" fill="{ink}">{word}</text>')
-    css = (f"@keyframes read{{0%{{opacity:0;transform:none}}6%,94%{{opacity:1}}100%{{opacity:0;transform:translateY({h - 4}px)}}}}"
-           "@keyframes tick{0%{transform:scale(0)}60%{transform:scale(1.25)}}")
-    svg += (f'<g opacity="0" {play("read", length, start)}><rect x="-6" y="0" width="{page + 12:.1f}" height="4" rx="2" fill="{accent}"/>'
-            f'<rect x="0" y="-26" width="{page:.1f}" height="26" fill="{accent}" fill-opacity=".14"/></g>')
-    return svg, css
-
-
-def shelf(w, look):
-    """Literature screening: a shelf of papers is sifted until the relevant few remain."""
-    colour, ink, _, _ = LOOKS[look]
-    iw, ih = 25, 34
-    cols = int((w + 9) // (iw + 9))
-    gap = (w - cols * iw) / (cols - 1)
-    keep = {2, cols + 4, 2 * cols + 1, 2 * cols + 5}
-    css = ("@keyframes drop{from{opacity:1}}"
-           "@keyframes keep{0%{opacity:0;transform:scale(.8)}60%{opacity:1;transform:scale(1.18)}}")
-    svg = ""
-    for i in range(cols * 3):
-        row, col = divmod(i, cols)
-        x, y = col * (iw + gap), row * (ih + 8)
-        lines = "".join(f'M{x + 6:.1f} {y + 10 + j * 6}h{(13, 13, 8)[j]}' for j in range(3))
-        sheet = f'<rect x="{x + 1:.1f}" y="{y + 1}" width="{iw - 2}" height="{ih - 2}" rx="3"'
-        if i in keep:
-            svg += (f'{sheet} fill="none" stroke="{ink}" stroke-width="1.6"/><path d="{lines}" stroke="{ink}" stroke-width="1.6"/>'
-                    f'<g class="box" {play("keep", .5, 2.9 + i * .02, "ease-out")}>{sheet} fill="{ink}" stroke="{ink}" stroke-width="1.6"/>'
-                    f'<path d="{lines}" stroke="{colour}" stroke-width="1.8"/></g>')
-        else:
-            svg += (f'<g opacity=".2" {play("drop", .5, .9 + (col + row * 2) * .15)}>{sheet} fill="none" stroke="{ink}" stroke-width="1.6"/>'
-                    f'<path d="{lines}" stroke="{ink}" stroke-width="1.6"/></g>')
-    return svg, css
-
-
-def network(w, look):
-    """People and projects linking up: signals run between the outer points and the centre."""
-    _, ink, _, accent = LOOKS[look]
-    h = ART_HEIGHT["network"]
-    cx, cy = w / 2, h / 2
-    spots = [(.07, .2, 9), (.3, .86, 7), (.36, .12, 6), (.7, .9, 8), (.78, .14, 7), (.95, .58, 10)]
-    svg = css = ""
-    for i, (fx, fy, r) in enumerate(spots):
-        x, y = fx * w, fy * h
-        svg += f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{cx:.1f}" y2="{cy:.1f}" stroke="{ink}" stroke-opacity=".35" stroke-width="1.5" {play("in", .5, .9 + i * .3)}/>'
-        css += (f"@keyframes run{i}{{0%{{opacity:0;transform:translate({x:.1f}px,{y:.1f}px)}}15%{{opacity:1}}"
-                f"90%{{opacity:1;transform:translate({cx:.1f}px,{cy:.1f}px)}}100%{{opacity:0;transform:translate({cx:.1f}px,{cy:.1f}px)}}}}")
-    css += ("@keyframes pop{0%{transform:scale(0)}65%{transform:scale(1.25)}}"
-            "@keyframes ring{0%{opacity:.7;transform:scale(.5)}100%{opacity:0;transform:scale(1.9)}}")
-    for i, (fx, fy, r) in enumerate(spots):
-        svg += (f'<circle opacity="0" r="4" fill="{accent}" {play(f"run{i}", .9, 1.2 + i * .3, "ease-in")}/>'
-                f'<circle class="box" cx="{fx * w:.1f}" cy="{fy * h:.1f}" r="{r}" fill="{ink}" {play("pop", .5, .5 + i * .12, "ease-out")}/>')
-    svg += (f'<circle class="box" opacity="0" cx="{cx:.1f}" cy="{cy}" r="22" fill="none" stroke="{accent}" stroke-width="2" {play("ring", 1.2, 3.5, "ease-out")}/>'
-            f'<circle cx="{cx:.1f}" cy="{cy}" r="15" fill="{accent}"/>')
-    return svg, css
-
-
-def pipeline(w, look):
-    """Papers travel through the screening model and pipeline to trial repositories."""
-    colour, ink, soft, accent = LOOKS[look]
-    r = 36 if w > 450 else 27
-    y, size = r + 10, r / 25
-    x0, x1 = r + 10, w - r - 14
-    xs = [x0 + (x1 - x0) * i / 3 for i in range(4)]
-    icons = [
-        "M-7 -10h9l5 5v15h-14zM-3 -1h6M-3 4h6",
-        "M-9 -7L0 0L-9 7M0 0H9M-9 -7h.01M-9 7h.01M9 0h.01",
-        "M-10 -6h12l-4 -4M2 -6l-4 4M10 6h-12l4 -4M-2 6l4 4",
-        "M-9 -6a9 3.6 0 0 0 18 0a9 3.6 0 0 0 -18 0v12a9 3.6 0 0 0 18 0v-12M-9 0a9 3.6 0 0 0 18 0",
-    ]
-    css = (f"@keyframes ride{{from{{transform:translateX({x0:.1f}px)}}}}"
-           "@keyframes pass{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.45)}}"
-           "@keyframes station{0%{transform:scale(0)}65%{transform:scale(1.1)}}")
-    svg = (f'<line x1="{x0}" y1="{y}" x2="{x1:.1f}" y2="{y}" stroke="{ink}" stroke-opacity=".45" stroke-width="2" '
-           f'stroke-dasharray="4 8" {play("in", .6, .6)}/>')
-    for i in range(3):
-        svg += (f'<g transform="translate({xs[i] + (xs[1] - xs[0]) / 2:.1f} 0)" {play("ride", .9 * (i + 1), 1.2 + (2 - i) * .35, "ease-in-out")}>'
-                f'<rect x="-8" y="{y - 10}" width="16" height="20" rx="2.5" fill="{accent}"/>'
-                f'<path d="M-4 {y - 4}h8M-4 {y}h8M-4 {y + 4}h5" stroke="{colour}" stroke-width="1.5"/></g>')
-    for i, (x, word) in enumerate(zip(xs, ["Papers", "Model", "Pipeline", "Repositories"])):
-        svg += (f'<circle class="box" opacity="0" cx="{x:.1f}" cy="{y}" r="{r}" fill="none" stroke="{accent}" stroke-width="2" {play("pass", .9, 1.3 + i * .85, "ease-out")}/>'
-                f'<g class="box" {play("station", .5, .3 + i * .15, "ease-out")}><circle cx="{x:.1f}" cy="{y}" r="{r}" fill="{colour}" stroke="{ink}" stroke-width="1.6"/>'
-                f'<path transform="translate({x:.1f} {y}) scale({size:.2f})" d="{icons[i]}" fill="none" stroke="{ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>'
-                f'<text x="{x:.1f}" y="{y + r + 25}" text-anchor="middle" {SANS} font-size="{15 if w > 450 else 13.5}" fill="{soft}">{word}</text>')
-    return svg, css
-
-
-ART = {"scan": scan, "shelf": shelf, "network": network, "pipeline": pipeline}
-
-
-# ---- cards ------------------------------------------------------------------------
-def hero():
-    height = 400
-    # Source: https://github.com/quest-bih/dashboard/blob/4f91a2f37e0b221bf8524bf12d5aad997cf2c0e7/shiny_app/www/BIH-QUEST_Logo_2021_rgb_large.png
-    quest = base64.b64encode((ROOT / "logos" / "bih-quest.png").read_bytes()).decode()
-    # The consortium's own logo (as on https://www.share-ctd.eu), transparent background.
-    share = base64.b64encode((ROOT / "logos" / "share-ctd.png").read_bytes()).decode()
-    rows = (ROOT / "data" / "portrait.txt").read_text().splitlines()
-    cols = max(map(len, rows))
-    art_h = 352
-    line = art_h / len(rows)
-    art_w = cols * line * 0.5
-    left = WIDTH - art_w + 8
-    portrait = "".join(
-        f'<text class="in" {after(0.2 + i * 0.012)} xml:space="preserve" x="{left:.1f}" '
-        f'y="{height - art_h + (i + 0.8) * line:.2f}" textLength="{art_w:.1f}">{escape(row.ljust(cols)).replace(" ", "&#160;")}</text>'
-        for i, row in enumerate(rows))
-    # Blend the white background of the supplied wordmark into the card, including during the fade.
-    css = (".quest{mix-blend-mode:multiply}"
-           "@keyframes sweep{from{transform:translateY(-140px)}to{transform:translateY(420px)}}")
-    body = f"""{panel(WIDTH, height)}
-<clipPath id="c">{panel(WIDTH, height)}</clipPath>
-<linearGradient id="s" x2="0" y2="1"><stop stop-color="{PAPER}" stop-opacity="0"/><stop offset=".85" stop-color="{PAPER}" stop-opacity=".9"/><stop offset="1" stop-color="{PAPER}" stop-opacity="0"/></linearGradient>
-<g clip-path="url(#c)"><g {MONO} font-size="{line * 1.12:.2f}" fill="{INK}">{portrait}</g>
-<g transform="translate(0 -140)" {play("sweep", 2.6, 1.5, "ease-in-out")}><rect x="{left - 10:.1f}" width="{art_w + 20:.1f}" height="130" fill="url(#s)"/>
-<rect x="{left + 40:.1f}" y="112" width="{art_w - 80:.1f}" height="2" rx="1" fill="{GREEN}"/></g></g>
-<text class="in" x="44" y="58" {MONO} font-size="13" letter-spacing=".6" fill="{GREEN}">{escape(ROLE)}</text>
-<text class="up" {after(.1)} x="41" y="154" {SERIF} font-size="92" letter-spacing="-2.2" fill="{INK}">Yazid</text>
-<text class="up" {after(.2)} x="41" y="234" {SERIF} font-style="italic" font-size="92" letter-spacing="-2.2" fill="{GREEN}">Zalai</text>
-<g class="in quest" {after(.3)}>
-<path d="M296 88v148" stroke="{RULE}" stroke-width="1.5"/>
-<image x="316" y="66" width="260" height="101.4" href="data:image/png;base64,{quest}"><title>BIH QUEST Center for Responsible Research</title></image>
-</g>
-<image class="in" {after(.4)} x="336" y="168" width="220" height="70" href="data:image/png;base64,{share}"><title>SHARE-CTD: Cooperate to share and gain</title></image>
-<g class="up" {after(.35)} {SANS} font-size="18" fill="{SOFT}"><text x="44" y="283">I develop automated screening tools to detect</text></g>
-<text class="up" {after(.55)} x="43" y="316" {SERIF} font-style="italic" font-size="27" letter-spacing="-.3" fill="{GREEN}">{escape(DETECTS)}<tspan x="43" dy="32">in clinical trial publications.</tspan></text>"""
-    save("hero", WIDTH, height, body, ["serif", "italic", "sans", "mono"],
-         f"Yazid Zalai. PhD student and research assistant, {PLACE}. I develop automated screening tools "
-         f"to detect {DETECTS} in clinical trial publications.", css)
-
-
-def card_lines(text, phone):
-    if phone and "|" in text:
-        return [s.strip() for s in text.replace("\n", " ").split("|")]
-    return [s.strip() for s in text.replace("|", " ").splitlines()]
-
-
-def justified_paragraph(lines, x, y, width, size, leading, attrs):
-    """Justify all but the last line. SVG spacing leaves the glyph shapes intact."""
-    out = []
-    for i, line in enumerate(lines):
-        justify = (f' textLength="{width:.2f}" lengthAdjust="spacing" word-spacing="2"'
-                   if i < len(lines) - 1 else "")
-        out.append(f'<text x="{x:.2f}" y="{y + i * leading:.2f}" {SANS} font-size="{size}" '
-                   f'{attrs}{justify}>{escape(line)}</text>')
-    return "".join(out)
-
-
-def tile_text(lines, x, cy, width, size, ink):
-    leading = size + 6
-    y = cy - (len(lines) - 1) * leading / 2 + size * .34
-    return justified_paragraph(lines, x, y, width, size, leading, f'fill="{ink}"')
-
-
-# 24px line icons for the extra space beside a point on phones or above it
-# in the wide grid. Narrow desktop cards keep the whole width for the words.
-ICONS = {
-    "shelf": (
-        "M7 6.8l9 4.4m-9 6l9-4.4M5 8v8"
-        "M3 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M3 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"
-        "M16 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
-        "M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9h10M7 12h10M7 15h6",
-        "M3 5l1.5 1.5L7 3.5M11 5h10M3 12l1.5 1.5L7 10.5M11 12h10M3 19l1.5 1.5L7 17.5M11 19h10",
-    ),
-    "network": (
-        "M11 21H4V3h10l4 4v3M13 3v5h5M8 8h2M8 12h3M20 16a4 4 0 1 1-8 0a4 4 0 1 1 8 0M19 19l3 3",
-        "M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0"
-        "M22 19a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
-        "M3 3v18h18M8 16v-5m5 5V5m5 11V8",
-    ),
-    "pipeline": (
-        "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"
-        "M7 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
-        "M8 3v5m8-5v5M5 8h14v3a7 7 0 1 1-14 0ZM12 18v3",
-        "M3 6a9 3.5 0 1 0 18 0a9 3.5 0 1 0-18 0M3 6v12a9 3.5 0 1 0 18 0V6M3 12a9 3.5 0 1 0 18 0",
-    )
-}
-
-
-LINK_ARROW = "M5 19L19 5M6 5h13v13"
-LINK_INK = "#ffcc66"
-
-
-def icon(path, x, y, colour, scale=1.25):
-    return (f'<path transform="translate({x - 12 * scale:.2f} {y - 12 * scale:.2f}) scale({scale})" d="{path}" '
-            f'fill="none" stroke="{colour}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>')
-
-
-def tiles(spec, width, room, t, phone):
-    """Justify points in stacked tiles or a two-column grid with a spanning row."""
-    _, ink, soft, accent = LOOKS[spec["look"]]
-    wide = width > 450
-    gap, pad = 8, 16 if wide or phone else 13
-    points = [card_lines(p, phone) for p in spec["points"]]
-    if "invite" in spec:
-        points.append(card_lines(spec["invite"], phone))
-    invitation = 26  # extra line for the link in the last collaboration tile
-    if wide:
-        # Divide the text area in proportion to the two phrases.
-        first = (width - gap - 4 * pad) * .58 + 2 * pad
-        rows = [[(0, first), (1, width - gap - first)], [(2, width)]]
-        sizes = [16.5, 19]
-    else:
-        rows = [[(i, width)] for i in range(len(points))]
-        phone_size = 16 if spec["art"] == "pipeline" else 18
-        sizes = [phone_size if phone else 15] * len(rows)
-
-    heights = [max(len(points[i]) for i, _ in row) * (size + 6) + 2 * pad - 4
-               for row, size in zip(rows, sizes)]
-    if wide:
-        # Reserve space above each label for its icon. Each row spans two
-        # collaboration tiles, including the link in the bottom row.
-        heights = [max(heights) + 48] * len(rows)
-    if wide or "invite" in spec:
-        heights[-1] += invitation
-
-    spare = max(0, room - sum(heights) - gap * (len(rows) - 1)) / len(rows)
-    svg, y = "", 0
-    for row, height, size in zip(rows, heights, sizes):
-        height, x = height + spare, 0
-        for i, w in row:
-            invite = i == len(spec["points"])
-            fill = accent if invite else ink
-            svg += (f'<g class="up" {after(t + i * .14)}><rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" '
-                    f'height="{height:.2f}" rx="9" fill="{fill}" fill-opacity=".12"/>')
-            cy = y + height / 2
-            left, right = x + pad, x + w - pad
-            if wide:
-                svg += icon(ICONS[spec["art"]][i], left + 14, cy - 30, accent)
-                cy += 24
-            elif phone:
-                path = LINK_ARROW if invite else ICONS[spec["art"]][i]
-                svg += icon(path, x + 40, cy, accent)
-                left += 59 if spec["art"] == "pipeline" else 66
-
-            if invite:
-                svg += tile_text(points[i], left, cy - 14, right - left, size - .5, soft)
-                svg += (f'<text x="{left}" y="{cy + 30:.2f}" {SANS} font-size="{size}" font-weight="600" '
-                        f'fill="{LINK_INK}">{escape(spec["action"])}</text>')
-                if not phone:
-                    svg += icon(LINK_ARROW, right - 6, cy + 25, LINK_INK, .85)
-            else:
-                svg += tile_text(points[i], left, cy, right - left, size, ink)
-            svg += "</g>"
-            x += w + gap
-        y += height + gap
-    return svg, y - gap
-
-
-def cell(spec, width, height=None, t=0.0):
-    """One bento card: words at the top, illustration at the bottom.
-
-    Returns (svg, css, height). Without a height it is as tall as its content.
+def bento(name):
+    """Export a pair of cards in two sizes. Inline the drawings so each animation
+    runs directly on the shapes, even in SVG viewers that don't animate use.
     """
-    colour, ink, soft, _ = LOOKS[spec["look"]]
-    phone = width == PHONE
-    inner, y, out = width - 2 * PAD, PAD, []
+    source = ET.parse(DATA / f"{name}.svg").getroot()
+    definitions = source.find("{*}defs")
+    drawings = {g.attrib["id"]: g for g in definitions.findall("{*}g")}
+    for drawing in drawings.values():
+        definitions.remove(drawing)
 
-    def words(text, font_size, leading, attrs):
-        nonlocal y
-        rows = card_lines(text, phone)
-        out.append(justified_paragraph(rows, PAD, y + font_size, inner, font_size, leading, attrs))
-        y += len(rows) * leading
+    def markup(part):
+        return ET.tostring(part, encoding="unicode").replace(f' xmlns="{NS}"', "").strip()
 
-    plain, italic = spec["title"]
-    big = 32 if phone else 40 if width > 500 else 29
-    baseline = 27 if width < PHONE else big * .78
-    out.append(f'<text x="{PAD - 1}" y="{y + baseline:.1f}" {SERIF} font-size="{big}" letter-spacing="-.7" fill="{ink}">'
-               f'{escape(plain)} <tspan font-style="italic">{escape(italic)}</tspan></text>')
-    y += 42 if phone else 48
-    if "lead" in spec:
-        words(spec["lead"], 18 if phone else 19, 26, f'fill="{ink}" font-weight="600"')
-        y += 8
-    if "text" in spec:
-        words(spec["text"], 15.6 if phone else 16, 23, f'fill="{soft}"')
-
-    art_h = ART_HEIGHT[spec["art"]]
-    if spec["art"] == "pipeline" and phone:
-        art_h = 96  # smaller circles on phones
-    if "points" in spec:
-        room = height - y - 22 - art_h - PAD if height else 0
-        drawn, used = tiles(spec, inner, room, t + .25, phone)
-        out.append(f'<g transform="translate({PAD} {y})">{drawn}</g>')
-        y += used
-    needed = round(y + 22 + art_h + PAD)
-    height = height or needed
-    if needed > height:
-        raise SystemExit(f'"{plain} {italic}" needs {needed}px but has {height}px')
-    art, css = ART[spec["art"]](inner, spec["look"])
-    out.append(f'<g transform="translate({PAD} {height - PAD - art_h})">{art}</g>')
-    return f'<g class="up" {after(t)}>{panel(width, height, colour)}{"".join(out)}</g>', css, height
+    for layout in source.findall("{*}svg"):
+        for parent in list(layout.iter()):
+            for i, child in enumerate(parent):
+                if child.tag == f"{{{NS}}}use":
+                    parent[i] = drawings[child.attrib["href"].removeprefix("#")]
+        body = markup(definitions) + "\n" + "".join(markup(el) for el in layout)
+        suffix = "-phone" if layout.attrib["id"] == "phone" else ""
+        save(name + suffix, int(layout.attrib["width"]), int(layout.attrib["height"]), body,
+             ["serif", "italic", "sans", "bold"], source.findtext("{*}title"), source.findtext("{*}style"))
 
 
-def describe(spec):
-    parts = [spec.get("lead", "")] + [p + "." for p in spec.get("points", [])] + [spec.get("text", "")]
-    if "invite" in spec:
-        parts.extend([spec["invite"], spec["action"] + "."])
-    return f'{" ".join(spec["title"])}: ' + " ".join(line for p in parts for line in card_lines(p, False))
+def portrait():
+    rows = (DATA / "portrait.txt").read_text(encoding="utf-8").splitlines()
+    cols = max(map(len, rows))
+    letters = "\n".join(
+        f'<text x="0" y="{i * 4 + 3.4:.1f}" textLength="340" lengthAdjust="spacingAndGlyphs">'
+        f'{escape(row.ljust(cols)).replace(" ", "&#160;")}</text>' for i, row in enumerate(rows))
+    return f"""<defs>
+<pattern id="grid" patternUnits="userSpaceOnUse" width="12" height="12"><circle r=".95" cx="4" cy="4" fill="{GREEN}" opacity=".28"/></pattern>
+<linearGradient id="scan" x2="0" y2="1"><stop stop-color="#35ab86" stop-opacity="0"/><stop offset="1" stop-color="#58c59e" stop-opacity=".3"/></linearGradient>
+</defs>
+<circle cx="170" cy="193" r="152" fill="#d5e6db"/>
+<circle cx="170" cy="193" r="165" fill="none" stroke="#90b5a3" stroke-width="1.2" stroke-dasharray="1 6"/>
+<path d="M22 221v143h295V165c-8-72-75-128-148-128S24 94 22 174Z" fill="url(#grid)" opacity=".55"/>
+<path d="M10 150h23m-11-11v22m280 96h25m-13-12v24" stroke="{GREEN}" stroke-width="1.8"/>
+<circle r="5.6" cx="303" cy="95" fill="{AMBER}"/>
+<g fill="#0d2820" stroke="#10291f" stroke-width=".28" font-size="4.65" {MONO} xml:space="preserve">{letters}</g>
+<g class="scan" opacity="0"><path fill="url(#scan)" d="M23-47h294V0H23Z"/><path stroke="{GREEN}" stroke-width="2.6" d="M23 0h294"/></g>"""
 
 
-def pair(name, left, right, columns):
-    """Two cards side by side (widths in sixths), plus a stacked version for phones."""
-    fonts, label = ["serif", "italic", "sans", "bold"], f"{describe(left)} {describe(right)}"
-    unit = (WIDTH + GAP) / 6
-    widths = [c * unit - GAP for c in columns]
-    height = max(cell(s, w)[2] for s, w in zip((left, right), widths))
-    a, css_a, _ = cell(left, widths[0], height, .1)
-    b, css_b, _ = cell(right, widths[1], height, .25)
-    save(name, WIDTH, height, f'{a}<g transform="translate({columns[0] * unit:.2f} 0)">{b}</g>', fonts, label, css_a + css_b)
+def hero(phone):
+    # QUEST wordmark from quest-bih/dashboard and consortium mark from share-ctd.eu.
+    quest = encoded(ROOT / "logos" / "bih-quest.png")
+    share = encoded(ROOT / "logos" / "share-ctd.png")
+    css = """
+.quest{mix-blend-mode:multiply}
+.scan{animation:sweep 14s ease-in-out 1s infinite}
+@keyframes sweep{0%{transform:translateY(-20px);opacity:0}3.5%,16.4%{opacity:.82}20%,100%{opacity:0;transform:translateY(410px)}}
+"""
+    if phone:
+        width, height, size = PHONE, 416, 74.2
+        face = 'x="219" y="37" width="172.4" height="199"'
+        separator = "M21 236H379"
+        wordmark = 'x="36" y="242" width="168" height="65.6"'
+        logo = 'x="228" y="253" width="136" height="43.6"'
+        dot_x, dot_y, radius = 25.5, 29.5, 4.3
+        role_x, role_size, spacing = 39, 11.68, ".29"
+        name_x, name_y, x, y = 18.6, 124, 21, 336
+        lines = DETECTS
+    else:
+        width, height, size = WIDTH, 375, 94.8
+        face = 'x="570" y="28" width="301" height="347"'
+        separator = "M284 92V243"
+        wordmark = 'x="314" y="80" width="242" height="94.4"'
+        logo = 'x="337" y="179" width="196" height="62.5"'
+        dot_x, dot_y, radius = 46, 49, 5.2
+        role_x, role_size, spacing = 65.5, 14, ".77"
+        name_x, name_y, x, y = 36, 152, 41, 295
+        lines = [" ".join(DETECTS)]
+    emphasis = f'{SERIF} font-style="italic" font-size="{22.48 if phone else 28.7}" letter-spacing="-.025em" fill="{GREEN}"'
+    body = f"""{panel(width, height)}
+<svg {face} overflow="hidden" viewBox="0 0 340 392">{portrait()}</svg>
+<circle cx="{dot_x}" cy="{dot_y}" r="{radius + 3.3}" fill="{AMBER}" opacity=".2"/>
+<circle cx="{dot_x}" cy="{dot_y}" r="{radius}" fill="{AMBER}"/>
+<text x="{role_x}" y="{dot_y + role_size * .35:.1f}" {MONO} font-size="{role_size}" letter-spacing="{spacing}" fill="{GREEN}">{escape(ROLE)}</text>
+<text x="{name_x}" y="{name_y}" {SERIF} font-size="{size}" letter-spacing="-.043em" fill="{INK}">Yazid</text>
+<text x="{name_x}" y="{name_y + (.876 * size):.1f}" {SERIF} font-style="italic" font-size="{size}" letter-spacing="-.035em" fill="{GREEN}">Zalai</text>
+<path d="{separator}" stroke="#c7d4cb" stroke-width="1.2"/>
+<image class="quest" {wordmark} href="data:image/png;base64,{quest}"><title>BIH QUEST Center for Responsible Research</title></image>
+<image {logo} href="data:image/png;base64,{share}"><title>SHARE-CTD</title></image>
+<text x="{x}" y="{y}" {SANS} font-size="{15.48 if phone else 19.27}" fill="{INK}" letter-spacing="-.012em">{escape(MISSION)}</text>
+{paragraph(lines, x, y + (30 if phone else 34), 24.5, emphasis)}"""
+    save("hero-phone" if phone else "hero", width, height, body, ["serif", "italic", "sans", "mono"],
+         f"Yazid Zalai. PhD student and research assistant, {PLACE}. {MISSION} {' '.join(DETECTS)}", css)
 
-    a, css_a, top = cell(left, PHONE, t=.1)
-    b, css_b, bottom = cell(right, PHONE, t=.25)
-    save(f"{name}-phone", PHONE, top + GAP + bottom, f'{a}<g transform="translate(0 {top + GAP})">{b}</g>', fonts, label, css_a + css_b)
 
-
-def checklist():
-    sections = json.loads((ROOT / "data" / "consort-2025.json").read_text())
+def checklist(phone):
+    sections = json.loads((DATA / "consort-2025.json").read_text(encoding="utf-8"))
     names = {"Title and Abstract": "Title and abstract", "Open Science / Other Information": "Open science"}
-    cell_w, cell_h, step_x, step_y, x0, y = 46, 30, 52, 36, 208, 116
-    total = sum(len(s["items"]) for s in sections)
-    n, out = 0, []
+    tags = {"2": "Registration", "3": "Protocol", "4": "Data sharing", "5a": "Funding", "5b": "Conflicts"}
+    width, x0, left, y = (PHONE, 123, 19, 110) if phone else (WIDTH, 201, 33.5, 100)
+    columns, gap, cell_h, space = (7, 4, 30, 9.5) if phone else (12, 5.6, 31.7, 7.2)
+    inner = width - x0 - left
+    cell_w = (inner + gap) / columns - gap
+    out = []
+    n = 0
     for section in sections:
         name = names.get(section["section"], section["section"])
         accent = name == "Open science"
-        out.append(f'<text x="40" y="{y + 20}" {SANS} font-size="15" fill="{GREEN if accent else SOFT}">{escape(name)}</text>')
+        title = ["Title and", "abstract"] if phone and name == "Title and abstract" else [name]
+        label = (f'{SANS} font-size="{14.6 if phone else 16.4}" letter-spacing="-.01em" '
+                 f'font-weight="{600 if accent else 400}" fill="{GREEN if accent else SOFT}"')
+        out.append(paragraph(title, left, y + (12 if len(title) > 1 else 21), 17, label))
+        rows = 1
         for i, item in enumerate(section["items"]):
-            row, col = divmod(i, 12)
-            x, top = x0 + col * step_x, y + row * step_y
-            fill, text = (GREEN, "#ffffff") if accent else ("#ffffff", INK)
-            box = f'x="{x}" y="{top}" width="{cell_w}" height="{cell_h}" rx="5"'
-            wait = .4 + n / total * 2.6
-            out.append(f'<g class="box" {play("hop", .5, wait, "ease-out")}><rect {box} fill="{fill}" stroke="{GREEN if accent else RULE}"/>'
-                       f'<rect {box} fill="{"#3aa283" if accent else AMBER}" opacity="0" {play("flash", .9, wait, "ease-out")}/>'
-                       f'<text x="{x + cell_w / 2}" y="{top + 20}" text-anchor="middle" {MONO} font-size="13" fill="{text}">{item["num"]}</text></g>')
+            num = item["num"]
+            row, col = divmod(i, columns)
+            x, w = x0 + col * (cell_w + gap), cell_w
+            bg, fg, stroke = "#fff", INK, RULE
+            number = escape(num)
+            if accent:
+                # The central data sharing item spans the full middle row on phones.
+                if phone:
+                    row, col = ((0, 0), (0, 1), (1, 0), (2, 0), (2, 1))[i]
+                    x = x0 + col * (inner + gap) / 2
+                    w = inner if num == "4" else (inner - gap) / 2
+                else:
+                    widths = [135, 112, 138, 119, 122]
+                    x, w = x0 + sum(widths[:i]) + 5 * i, widths[i]
+                bg, fg = (GREEN, "#fff") if num == "4" else ("#d7e8df", "#07543f")
+                stroke = "none"
+                number += (f'<tspan dx="5" {SANS} font-size="{12.9 if phone else 13.6}" '
+                           f'font-weight="600" letter-spacing="-.02em">{tags[num]}</tspan>')
+            rows = max(rows, row + 1)
+            top = y + row * (cell_h + gap)
+            out.append(f'<g class="item" style="--step:{n}"><title>{escape(num)} {escape(item["title"])}</title>'
+                       f'<rect x="{x:.2f}" y="{top:.2f}" width="{w:.2f}" height="{cell_h}" rx="5.8" fill="{bg}" stroke="{stroke}"/>'
+                       f'<text x="{x + w / 2:.2f}" y="{top + cell_h / 2 + 5:.2f}" text-anchor="middle" {MONO} '
+                       f'font-size="{13.1 if phone else 14.3}" fill="{fg}">{number}</text></g>')
             n += 1
-        y += (1 + (len(section["items"]) - 1) // 12) * step_y + 8
-    height = y + 22
-    css = ("@keyframes flash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}"
-           "@keyframes hop{40%{transform:scale(1.14)}}")
-    body = f"""{panel(WIDTH, height)}
-<text class="up" x="39" y="66" {SERIF} font-size="38" letter-spacing="-.5" fill="{INK}">Was the trial <tspan font-style="italic" fill="{GREEN}">reported in full?</tspan></text>
-<text x="840" y="64" text-anchor="end" {SANS} font-size="14" fill="{MUTED}">The {n} CONSORT 2025 items I screen for</text>
+        y += max(rows * (cell_h + gap) - gap, len(title) * 16.5) + space
+    height = round(y + (14 if phone else 24))
+    css = """
+.item{animation:review 13s ease-out calc(.45s + var(--step)*.075s) infinite}
+@keyframes review{0%,6%,100%{transform:none}2%{transform:translateY(-1.6px)}}
+"""
+    body = f"""{panel(width, height)}
+<text x="{left}" y="{46 if phone else 62}" {SERIF} font-size="{27.1 if phone else 36.8}" letter-spacing="-.036em" fill="{INK}">Was the trial <tspan font-style="italic" fill="{GREEN}">reported in full?</tspan></text>
+<text x="{left if phone else width - left}" y="{75 if phone else 56}" text-anchor="{'start' if phone else 'end'}" {MONO} font-size="13.5" fill="{SOFT}">CONSORT 2025 · {n} checks</text>
+<path d="M{left} {95 if phone else 86}H{width - left}" stroke="#cbd6ce"/>
 {''.join(out)}"""
-    save("checklist", WIDTH, height, body, ["serif", "italic", "sans", "mono"],
-         f"The {n} items of the CONSORT 2025 checklist, grouped by section, with the open science items highlighted", css)
+    save("checklist-phone" if phone else "checklist", width, height, body,
+         ["serif", "italic", "sans", "bold", "mono"],
+         f"The {n} CONSORT 2025 checks, grouped by section. Open science and data sharing are highlighted.", css)
 
 
-def publication():
-    css = "@keyframes nudge{from{opacity:0;transform:translate(-10px,10px)}}@keyframes line{from{transform:scaleX(0)}}"
-    for name, width, size in (("publication", WIDTH, 15), ("publication-phone", PHONE, 16)):
-        title = fit(PAPER_TITLE, width - 2 * PAD - 40, size + 3)
-        cite = fit(PAPER_CITE, width - 2 * PAD, size)
-        y = 28 + len(title) * 25
-        height = y + len(cite) * 23 + 26
-        body = (f'{panel(width, height)}{paragraph(title, PAD, 43, 25, f"""{SANS} font-weight="600" font-size="{size + 3}" fill="{INK}" """)}'
-                f'{paragraph(cite, PAD, y + 20, 23, f"""{SANS} font-size="{size}" fill="{SOFT}" """)}'
-                f'<path d="M{width - 42} 44l14-14m-11 0h11v11" fill="none" stroke="{GREEN}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" {play("nudge", .7, 1.1, "ease-out")}/>'
-                f'<rect x="{PAD}" y="{height - 14}" width="{width - 2 * PAD}" height="2" rx="1" fill="{GREEN}" '
-                f'style="transform-box:fill-box;transform-origin:left;animation:line 1.4s ease-out .3s backwards"/>')
-        save(name, width, height, body, ["sans", "bold"], f"{PAPER_TITLE}. {PAPER_CITE}", css)
+def arrow(x, y, size, colour=GREEN):
+    return (f'<path transform="translate({x} {y}) scale({size / 24:.3f})" d="M5 19 19 5M6 5h13v13" '
+            f'fill="none" stroke="{colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
 
 
-def repo_art(i, w):
-    """A 56px strip showing what the code does."""
-    if i == 0:  # page elements get boxed one after another
-        css = ""
-        svg, x = "", 0
-        for k, part in enumerate((.42, .26, .32)):
-            bw = w * part - 8
-            inside = ("".join(f'<rect x="{x + 9:.1f}" y="{11 + j * 10}" width="{(bw - 18) * (1, .9, .97, .6)[j]:.1f}" height="4" rx="2" fill="#b4c0bb"/>' for j in range(4)),
-                      f'<path d="M{x + 9:.1f} 44l{(bw - 18) * .35:.1f}-20 {(bw - 18) * .25:.1f} 11 {(bw - 18) * .4:.1f}-23v32z" fill="#b4c0bb"/>',
-                      "".join(f'<rect x="{x + 9 + c * (bw - 14) / 3:.1f}" y="{11 + j * 12}" width="{(bw - 30) / 3:.1f}" height="8" rx="1.5" fill="#b4c0bb"/>' for j in range(3) for c in range(3)))[k]
-            svg += f'{inside}<rect x="{x + 1:.1f}" y="1" width="{bw - 2:.1f}" height="54" rx="5" fill="{GREEN}" fill-opacity=".1" stroke="{GREEN}" stroke-width="2" {play("in", .4, .6 + k * .5)}/>'
-            x += w * part
-        return svg, css
-    if i == 1:  # sixteen repositories, looked up in turn
-        css = "@keyframes ask{50%{transform:scale(1.35)}}"
-        svg = ""
-        for k in range(16):
-            row, col = divmod(k, 8)
-            cx, cy = 10 + col * (w - 20) / 7, 14 + row * 28
-            svg += (f'<g class="box" {play("ask", .45, .5 + k * .12, "ease-out")}><circle cx="{cx:.1f}" cy="{cy}" r="8" fill="#fff" stroke="{PLUM}" stroke-width="1.8"/>'
-                    f'<circle cx="{cx:.1f}" cy="{cy}" r="4" fill="{PLUM}" {play("in", .3, .6 + k * .12)}/></g>')
-        return svg, css
-    # reproduced bars rise to meet the published outlines
-    css = "@keyframes rise{from{transform:scaleY(0)}}"
-    svg, step = "", w / 9
-    for k, bar in enumerate((24, 38, 30, 50, 44, 34, 52, 28, 40)):
-        x = k * step
-        svg += (f'<rect x="{x + 3:.1f}" y="{55 - bar}" width="{step - 8:.1f}" height="{bar}" fill="{AMBER}" '
-                f'style="transform-box:fill-box;transform-origin:bottom;animation:rise 1.2s cubic-bezier(.3,.7,.2,1) {.6 + k * .12:.2f}s backwards"/>'
-                f'<rect x="{x + 2:.1f}" y="{54 - bar}" width="{step - 6:.1f}" height="{bar + 1}" rx="2" fill="none" stroke="{INK}" stroke-width="1.5"/>')
-    return svg, css
+def journal():
+    rings = "".join(
+        f'<ellipse cx="56" cy="85" rx="51" ry="16.5" transform="rotate({i * 7 - 46} 56 85)" '
+        f'stroke="{"#ffeac9" if i % 3 == 0 else "#f8c460"}" stroke-width="1.25" fill="none"/>'
+        for i in range(19))
+    return f"""<g transform="rotate(-5 44 53)">
+<defs><clipPath id="cover"><rect x="6" y="5" width="75" height="93" rx="3"/></clipPath></defs>
+<rect x="6" y="8" width="76" height="94" rx="4" fill="#bad3c4" stroke="#548070"/>
+<rect x="5" y="5" width="76" height="93" rx="3" fill="{GREEN}"/>
+<path d="M10 5v93" stroke="#064836" stroke-width="2"/>
+<text x="16" y="32" {SERIF} font-size="24" letter-spacing="-1" fill="#fffdf3">Trials</text>
+<path d="M16 40h54" stroke="#9acaba"/>
+<g clip-path="url(#cover)">{rings}</g></g>"""
 
 
-def repo(i, name, title, text, footer):
-    height, inner = 236, THIRD - 2 * PAD
-    art, css = repo_art(i, inner)
-    body = f"""{panel(THIRD, height)}<g transform="translate({PAD} {PAD})">{art}</g><g class="up" {after(.1 + i * .12)}>
-<text x="{PAD}" y="112" {SANS} font-weight="600" font-size="17" fill="{INK}">{escape(title)}</text>
-{paragraph(fit(text, inner, 14), PAD, 138, 20, f'{SANS} font-size="14" fill="{SOFT}"')}
-<text x="{PAD}" y="{height - 20}" {MONO} font-size="12.5" fill="{MUTED}">{escape(footer)}</text></g>"""
-    save(f"repo-{name}", THIRD, height, body, ["sans", "bold", "mono"], f"{title}: {text}", css, column=i)
+def publication(phone):
+    width, height, x = (PHONE, 157, 102) if phone else (WIDTH, 151, 140)
+    offset = "translate(20 37) scale(.773)" if phone else "translate(26 21) scale(1.025)"
+    title = PAPER_TITLE if phone else [" ".join(PAPER_TITLE)]
+    author = AUTHORS if phone else [" ".join(AUTHORS)]
+    authors = paragraph(author, x, 111, 19.6, f'{SANS} font-size="{14.5 if phone else 16}" fill="{SOFT}" letter-spacing="-.012em"')
+    authors = authors.removesuffix("</text>") + ' <tspan font-weight="600">Zalai Y</tspan>.</text>'
+    head = f'{SANS} font-size="{18.35 if phone else 21.55}" letter-spacing="-.02em" font-weight="600" fill="{INK}"'
+    body = f"""{panel(width, height)}
+<g transform="{offset}">{journal()}</g>
+<text x="{x}" y="{31.5 if phone else 51}" {SANS} fill="{GREEN}" font-size="{12.7 if phone else 15.6}"><tspan font-weight="600">Trials</tspan>  ·  2026  ·  Volume 27, Article 351</text>
+{paragraph(title, x, 61 if phone else 82, 23, head)}
+{authors}
+{arrow(361, 17, 21) if phone else arrow(829, 24, 25.5)}"""
+    save("publication-phone" if phone else "publication", width, height, body, ["serif", "sans", "bold"],
+         f"{' '.join(PAPER_TITLE)}. {' '.join(AUTHORS)} Zalai Y. Trials 2026, 27, article 351.")
 
 
-def heading(name, plain, italic):
+def repo_art(i):
+    """Illustrations share a 240 by 63 canvas across the two card sizes."""
+    if i == 0:
+        css = """
+.beam{animation:search 8.5s ease-in-out 1s infinite}
+@keyframes search{0%{opacity:0;transform:translateX(0)}5%,29%{opacity:.9}34%,100%{opacity:0;transform:translateX(239px)}}
+"""
+        cells = "".join(f'<rect x="{177 + k % 3 * 19}" y="{13 + k // 3 * 13}" width="15.5" height="10" '
+                        f'rx="1.3" fill="{GREEN}" opacity="{.82 if k < 3 else .4}"/>' for k in range(9))
+        return f"""<g fill="#deeae2" stroke="{GREEN}" stroke-width="1.7">
+<rect x="1" y="4" width="88" height="55" rx="5"/>
+<rect x="99" y="4" width="60" height="55" rx="5"/>
+<rect x="169" y="4" width="70" height="55" rx="5"/></g>
+<path d="M12 16h52M12 27h66M12 37h59M12 47h38" stroke="{GREEN}" stroke-width="4" stroke-linecap="round" opacity=".69"/>
+<path d="m106 49 13-21 10 12 10-16 13 25Z" fill="#62a390"/><circle cx="117" cy="19" r="4.4" fill="#d79a2f"/>
+{cells}<path class="beam" d="M0 0v63" stroke="#eba52c" stroke-width="3" opacity="0"/>""", css
+    if i == 1:
+        css = """
+.lookup{animation:search 8.5s ease-out calc(.48s + .135s * var(--n)) infinite}
+@keyframes search{0%,9%,100%{transform:none}4%{transform:scale(1.28)}}
+"""
+        dots = "".join(
+            f'<g transform="translate({12 + 30.8 * (k % 8):.1f} {16 if k < 8 else 47})">'
+            f'<g class="lookup" style="--n:{k}"><circle r="8.6" fill="#fff" stroke="{PLUM}" stroke-width="2"/>'
+            f'<circle r="4.5" fill="{PLUM}"/></g></g>' for k in range(16))
+        return f"""<path d="M12 16h216v31H12Z M12 47 74 16 136 47 197 16" stroke="#af84a4" stroke-width="1.4" stroke-dasharray="2 4" fill="none"/>
+{dots}<g transform="translate(136 16)"><circle r="13.5" fill="{PLUM}"/>
+<path d="m-6 0 4 4 8-8" stroke="#fff" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>""", css
+    css = """
+.bar{transform-box:fill-box;transform-origin:bottom;animation:lift 8.5s ease-in-out calc(1s + .16s * var(--n)) infinite}
+@keyframes lift{0%,19%,100%{transform:none}9%{transform:scaleY(.66)}}
+"""
+    bars = "".join(
+        f'<rect class="bar" style="--n:{k}" x="{5 + k * 26.2:.1f}" y="{59 - h}" width="19" height="{h}" '
+        f'fill="{AMBER}" stroke="{INK}" rx="2.2" stroke-width="1.5"/>'
+        for k, h in enumerate((22, 38, 30, 51, 43, 35, 54, 24, 41)))
+    return (f'<path d="M0 12h240M0 35h240" stroke="#a9b5b0" stroke-dasharray="2.5 4.2"/>'
+            f'{bars}<path d="M0 59h240" stroke="{INK}" stroke-width="1.6"/>'), css
+
+
+def repo(i, phone):
+    name, title, lines, languages, tone = REPOS[i]
+    art, css = repo_art(i)
+    width, height, x = (PHONE, 134, 136.5) if phone else (THIRD, 236, 23.4)
+    offset = "translate(19 54) scale(.417)" if phone else "translate(23.4 21.3) scale(.994)"
+    line = "" if phone else f'<path d="M23 188H262" stroke="{RULE}"/>'
+    desc = f'{SANS} font-size="{16.2 if phone else 16}" fill="{SOFT}" letter-spacing="-.012em"'
+    body = f"""{panel(width, height)}
+<g transform="{offset}">{art}</g>
+<text x="{x}" y="{36 if phone else 116}" {SANS} font-size="{18.8 if phone else 20.1}" font-weight="600" letter-spacing="-.02em" fill="{INK}">{escape(title)}</text>
+{arrow(361, 20, 20, SOFT) if phone else arrow(240, 99, 21, SOFT)}
+{paragraph(lines, x, 62 if phone else 147.5, 22, desc)}
+{line}<circle cx="{x + 5}" cy="{107 if phone else 207}" r="5" fill="{tone}"/>
+<text x="{x + 18}" y="{112 if phone else 212}" {MONO} font-size="{13.6 if phone else 14}" fill="#465953">{escape(languages)}</text>"""
+    save(f"repo-{name}" + ("-phone" if phone else ""), width, height, body, ["sans", "bold", "mono"],
+         f"{title}. {' '.join(lines)} {languages}.", css, column=None if phone else i, below=GAP if phone else 0)
+
+
+def heading(name, plain, italic, phone):
+    width, height, size = (PHONE, 57, 28.4) if phone else (WIDTH, 65, 35.6)
     for theme, colour in (("light", INK), ("dark", "#e6edf3")):
-        body = (f'<text class="up" x="2" y="44" {SERIF} font-size="36" letter-spacing="-.5" fill="{colour}">'
+        body = (f'<text x="1.5" y="{40 if phone else 45}" {SERIF} font-size="{size}" letter-spacing="-.026em" fill="{colour}">'
                 f'{escape(plain)} <tspan font-style="italic">{escape(italic)}</tspan></text>')
-        save(f"title-{name}-{theme}", WIDTH, 60, body, ["serif", "italic"], f"{plain} {italic}", below=0)
+        save(f"title-{name}-{theme}" + ("-phone" if phone else ""), width, height, body,
+             ["serif", "italic"], f"{plain} {italic}", below=0)
 
 
 if __name__ == "__main__":
-    hero()
-    pair("focus", WORKING, LEARNING, (4, 2))
-    pair("connect", COLLABORATE, HELP, (2, 4))
-    checklist()
-    publication()
-    for i, args in enumerate(REPOS):
-        repo(i, *args)
-    heading("published", "Published", "work")
-    heading("code", "Open", "research code")
+    OUT.mkdir(exist_ok=True)
+    bento("focus")
+    bento("connect")
+    for phone in (False, True):
+        hero(phone)
+        checklist(phone)
+        publication(phone)
+        for i in range(len(REPOS)):
+            repo(i, phone)
+        heading("published", "Published", "work", phone)
+        heading("code", "Open", "research code", phone)
     for f in sorted(OUT.glob("*.svg")):
-        print(f"{f.name:28} {f.stat().st_size // 1024} KB")
+        print(f"{f.name:36} {f.stat().st_size // 1024} KB")

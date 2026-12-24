@@ -1,0 +1,600 @@
+<svg width="1300" height="1084" xmlns="http://www.w3.org/2000/svg">
+  <title>Currently working on automated screening of clinical trial reports for data sharing, data reuse and CONSORT adherence. Currently learning machine learning for literature reviews, text mining for biomedical research and systematic reviews in clinical research.</title>
+  <style>
+    .fo-shackle{animation:fo-open 5.2s ease-in-out -1.67s infinite}
+    @keyframes fo-open{0%,14%,95%,100%{transform:none}30%,77%{transform:translate(-.6px,-3.6px) rotate(-24deg)}}
+    .fo-packet{animation:fo-traffic 2.6s ease-in-out calc(-3.87s + var(--k)*.49s) infinite}
+    @keyframes fo-traffic{0%{stroke-dashoffset:14;opacity:.6}19%,80%{opacity:1}100%{stroke-dashoffset:-86;opacity:.6}}
+    .fo-arrows{animation:fo-reuse 5.2s linear -.04s infinite}
+    @keyframes fo-reuse{
+     0%{transform:rotate(0deg)}
+     8%{transform:rotate(9deg)}
+     25%{transform:rotate(90deg)}
+     42%{transform:rotate(171deg)}
+     50%{transform:rotate(180deg)}
+     58%{transform:rotate(189deg)}
+     75%{transform:rotate(270deg)}
+     92%{transform:rotate(351deg)}
+     100%{transform:rotate(360deg)}
+    }
+    .fo-led{animation:fo-status 3.8s ease-in-out calc(-3.7s + var(--j)*.58s) infinite}
+    @keyframes fo-status{0%,100%{opacity:1}34%{opacity:.42}72%{opacity:1}}
+    .fo-bar{animation:fo-barchart 4.65s ease-in-out calc(-4.81s + var(--j)*.33s) infinite}
+    @keyframes fo-barchart{0%,100%{transform:scaleY(1)}31%{transform:scaleY(.65)}56%{transform:scaleY(.88)}73%{transform:scaleY(.82)}}
+    .fo-beam{opacity:0;animation:fo-read 6s linear -3.46s infinite;--lift:71px}
+    @keyframes fo-read{0%{transform:translateY(0);opacity:0}4%,59%{opacity:1}67%,100%{transform:translateY(var(--lift));opacity:0}}
+    .fo-ink{animation:fo-mark 6s ease-out calc(var(--j)*1.32s - 3.09s) infinite}
+    @keyframes fo-mark{0%,100%{opacity:.52}5%,24%{opacity:1}42%{opacity:.52}}
+    .fo-check-wire{stroke-dasharray:40 61;opacity:0;animation:fo-send 6s ease-in-out calc(var(--k)*1.32s - 3s) infinite}
+    @keyframes fo-send{
+     0%{stroke-dashoffset:40;opacity:0}
+     3%,9%{opacity:1}
+     14%,100%{stroke-dashoffset:-61;opacity:0}
+    }
+    .fo-tick{stroke-dasharray:100;animation:fo-first 6s ease-in-out -3.46s infinite}
+    .fo-result-1{animation-name:fo-second}
+    .fo-result-2{animation-name:fo-third}
+    @keyframes fo-first{0%,16%,97%,100%{stroke-dashoffset:100}22%,89%{stroke-dashoffset:0}}
+    @keyframes fo-second{0%,38%,97%,100%{stroke-dashoffset:100}44%,89%{stroke-dashoffset:0}}
+    @keyframes fo-third{0%,60%,97%,100%{stroke-dashoffset:100}66%,89%{stroke-dashoffset:0}}
+    .fo-neuron{animation:fo-learn 3.8s ease-in-out calc(-3.9s + var(--j)*.36s) infinite}
+    @keyframes fo-learn{0%{stroke-dashoffset:29;opacity:0}20%,30%{opacity:1}48%,100%{stroke-dashoffset:-72;opacity:0}}
+    .fo-firing{animation:fo-flash 3.8s ease-in-out calc(-3.89s + var(--j)*.37s) infinite}
+    @keyframes fo-flash{0%,30%,100%{opacity:0;transform:scale(.4)}12%{opacity:.97;transform:scale(.85)}}
+    .fo-line{animation:fo-readtext 5.4s ease-in-out -.06s infinite}
+    @keyframes fo-readtext{
+     0%,100%{transform:translateY(0);opacity:.94}
+     10%{transform:translateY(0)}
+     21%,33%{transform:translateY(8px)}
+     44%,56%{transform:translateY(16px)}
+     67%,78%{transform:translateY(24px);opacity:1}
+     86%{opacity:.1}
+    }
+    .fo-glass{animation:fo-discover 11.6s cubic-bezier(.39,.06,.37,1) -.65s infinite}
+    @keyframes fo-discover{
+     0%,7%,100%{transform:translate(1px,-21px) rotate(-5deg)}
+     24%,31%{transform:translate(106px,10px) rotate(5deg)}
+     45%,53%{transform:translate(72px,38px) rotate(-17deg)}
+     72%,79%{transform:translate(-34px,38px) rotate(-16deg)}
+    }
+    .fo-other{opacity:.23;animation:fo-browse 6.8s ease-in-out calc(-6s + var(--j)*.17s) infinite}
+    @keyframes fo-browse{0%,42%,100%{opacity:.22}17%{opacity:.39}}
+    .fo-kept{animation:fo-pick 6.8s ease-in-out calc(-6s + var(--j)*.17s) infinite}
+    @keyframes fo-pick{0%,32%,100%{transform:none}14%{transform:translateY(-2px)}}
+  </style>
+  <defs>
+    <linearGradient id="bottle" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#0d7157" />
+      <stop offset="1" stop-color="#075740" />
+    </linearGradient>
+    <linearGradient id="sun" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#f8c65c" />
+      <stop offset="1" stop-color="#edac36" />
+    </linearGradient>
+    <linearGradient id="jade" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#267e67" />
+      <stop offset="1" stop-color="#19674f" />
+    </linearGradient>
+    <linearGradient id="jade2" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#287d65" />
+      <stop offset="1" stop-color="#1a6954" />
+    </linearGradient>
+    <linearGradient id="maize" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#ffda86" />
+      <stop offset="1" stop-color="#ffce68" />
+    </linearGradient>
+    <linearGradient id="maize2" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#ffda87" />
+      <stop offset="1" stop-color="#fbc45a" />
+    </linearGradient>
+    <linearGradient id="parchment" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#fffef7" />
+      <stop offset="1" stop-color="#e8f4ec" />
+    </linearGradient>
+    <linearGradient id="glass" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#ffe9b7" />
+      <stop offset="1" stop-color="#ffd985" />
+    </linearGradient>
+    <linearGradient id="seal" x1=".2" y1="0" x2=".82" y2="1">
+      <stop stop-color="#ffe49a" />
+      <stop offset="1" stop-color="#ffbd47" />
+    </linearGradient>
+    <linearGradient id="scanner" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#f9aa24" stop-opacity="0" />
+      <stop offset="1" stop-color="#f9aa24" stop-opacity=".33" />
+    </linearGradient>
+    <radialGradient id="blur">
+      <stop stop-color="#ffcf71" stop-opacity=".64" />
+      <stop offset="1" stop-color="#fcbc46" stop-opacity="0" />
+    </radialGradient>
+
+    <g id="sharing">
+      <g transform="translate(6 7) scale(1)">
+        <g transform="rotate(-8,22,25)">
+          <rect x="1" y="2" width="38" height="47" rx="5" fill="#85bfaa" />
+        </g>
+      </g>
+      <g transform="translate(13 5) scale(1.05)">
+        <path d="M5 0H27L39 12V44Q39 49 34 49H5Q0 49 0 44V5Q0 0 5 0" fill="url(#parchment)" />
+        <path d="M27 0V8Q27 12 31 12H39Z" fill="#a5cebc" />
+        <path d="M8 11H20" fill="none" stroke="#27674e" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M8 20H30M8 26H25M8 32H30M8 38H19" fill="none" stroke="#81ad9a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <path d="M58 31H94" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M58 31H94" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-packet" style="--k:0" pathLength="100" stroke-dasharray="14 86" />
+      <path d="M118 31H137C155 31 150 13 171 13H190" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M118 31H137C155 31 150 13 171 13H190" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-packet" style="--k:1" pathLength="100" stroke-dasharray="14 86" />
+      <path d="M118 31H153C172 31 172 49 187 49H207" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M118 31H153C172 31 172 49 187 49H207" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-packet" style="--k:2" pathLength="100" stroke-dasharray="14 86" />
+      <circle cx="105" cy="31" r="34" fill="url(#blur)" opacity=".46" />
+      <g transform="translate(105 28) scale(1.08)">
+        <g class="fo-shackle">
+          <path d="M-9-3v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#ffd37e" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <rect x="-15" y="-4" width="30" height="23" rx="5" fill="url(#seal)" />
+        <circle cx="0" cy="6" r="3" fill="#17261f" />
+        <path d="M0 7v5" fill="none" stroke="#17261f" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g transform="translate(194 13) scale(1.2)">
+        <circle cx="0" cy="0" r="10" fill="#165840" stroke="#def6e9" stroke-width="1.35" />
+        <circle cx="0" cy="-2.5" r="2.5" fill="#def6e9" />
+        <path d="M-4.9 5C-4.7.3 4.7.3 4.9 5" fill="none" stroke="#def6e9" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g transform="translate(208 49) scale(1.2)">
+        <circle cx="0" cy="0" r="10" fill="#165840" stroke="#ffd37e" stroke-width="1.35" />
+        <circle cx="0" cy="-2.5" r="2.5" fill="#ffd37e" />
+        <path d="M-4.9 5C-4.7.3 4.7.3 4.9 5" fill="none" stroke="#ffd37e" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </g>
+
+    <g id="reuse">
+      <g transform="translate(25 41) scale(1)">
+        <path d="M-21 0V9C-21 20 21 20 21 9V0" fill="#155942" stroke="#ffdb8d" stroke-width="1.8" />
+        <ellipse cx="0" cy="0" rx="21" ry="7.5" stroke="#ffdb8d" stroke-width="1.8" fill="#42765b" />
+        <circle cx="12" cy="10.6" r="1.6" fill="#ffd37e" class="fo-led" style="--j:0" />
+      </g>
+      <g transform="translate(25 27) scale(1)">
+        <path d="M-21 0V9C-21 20 21 20 21 9V0" fill="#155942" stroke="#ffdb8d" stroke-width="1.8" />
+        <ellipse cx="0" cy="0" rx="21" ry="7.5" stroke="#ffdb8d" stroke-width="1.8" fill="#42765b" />
+        <circle cx="12" cy="10.6" r="1.6" fill="#ffd37e" class="fo-led" style="--j:1" />
+      </g>
+      <g transform="translate(25 13) scale(1)">
+        <path d="M-21 0V9C-21 20 21 20 21 9V0" fill="#155942" stroke="#ffdb8d" stroke-width="1.8" />
+        <ellipse cx="0" cy="0" rx="21" ry="7.5" stroke="#ffdb8d" stroke-width="1.8" fill="#42765b" />
+        <circle cx="12" cy="10.6" r="1.6" fill="#ffd37e" class="fo-led" style="--j:2" />
+      </g>
+      <path d="M49 31H82" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M49 31H82" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-packet" style="--k:0" pathLength="100" stroke-dasharray="14 86" />
+      <path d="M134 31H166" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M134 31H166" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-packet" style="--k:1" pathLength="100" stroke-dasharray="14 86" />
+      <g transform="translate(108 31) scale(1)">
+        <g class="fo-arrows">
+          <path d="M-18 2A18 18 0 0 1 14-11l2 3M7-8h9v-9M18-2A18 18 0 0 1-14 11l-2-3M-7 8h-9v9" fill="none" stroke="#ffd37e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <circle cx="0" cy="0" r="3.4" fill="#def6e9" />
+      </g>
+      <g transform="translate(169 6) scale(1)">
+        <path d="M0 0v49h50" fill="none" stroke="#def6e9" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+        <g transform="translate(6 45) scale(1)">
+          <rect x="0" y="-17" width="7.8" height="17" rx="1.8" fill="#a4dfc7" class="fo-bar" style="--j:0" />
+        </g>
+        <g transform="translate(17.5 45) scale(1)">
+          <rect x="0" y="-28" width="7.8" height="28" rx="1.8" fill="#a4dfc7" class="fo-bar" style="--j:1" />
+        </g>
+        <g transform="translate(29 45) scale(1)">
+          <rect x="0" y="-21" width="7.8" height="21" rx="1.8" fill="#a4dfc7" class="fo-bar" style="--j:2" />
+        </g>
+        <g transform="translate(40.5 45) scale(1)">
+          <rect x="0" y="-40" width="7.8" height="40" rx="1.8" fill="#ffd37e" class="fo-bar" style="--j:3" />
+        </g>
+      </g>
+    </g>
+
+    <g id="report">
+      <rect x="6" y="10" width="85" height="93" rx="5" fill="#a1cfb9" transform="rotate(-7,45,48)" />
+      <rect x="11" y="5" width="85" height="94" rx="5" fill="url(#parchment)" />
+      <text x="18" y="21" font-size="13.8" font-weight="400" fill="#14211d" font-family="Newsreader, Georgia, serif" letter-spacing="-.42">Trial report</text>
+      <rect x="17" y="27.4" width="64" height="7.2" rx="2" fill="#ffc14f" class="fo-ink" style="--j:0" opacity=".72" />
+      <path d="M20 31h51M20 38h65M20 44h43" fill="none" stroke="#56806e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".72" />
+      <path d="M80 31H103Q110 31 113 26T125 21H138" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M80 31H103Q110 31 113 26T125 21H138" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-check-wire" style="--k:0" pathLength="100" stroke-dasharray="14 86" />
+      <circle cx="80" cy="31" r="2.6" fill="#eaa637" />
+      <g transform="translate(150 21) scale(1.1875)">
+        <circle cx="0" cy="0" r="8" fill="#ffd37e" />
+        <path d="M-3.8 0l2.7 2.8 5-5.8" fill="none" stroke="#14211d" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-tick fo-result-0" />
+      </g>
+      <rect x="17" y="50.4" width="55" height="7.2" rx="2" fill="#ffc14f" class="fo-ink" style="--j:1" opacity=".72" />
+      <path d="M20 54h41M20 61h65M20 67h43" fill="none" stroke="#56806e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".72" />
+      <path d="M71 54H103Q110 54 113 53.5T125 53H138" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M71 54H103Q110 54 113 53.5T125 53H138" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-check-wire" style="--k:1" pathLength="100" stroke-dasharray="14 86" />
+      <circle cx="71" cy="54" r="2.6" fill="#eaa637" />
+      <g transform="translate(150 53) scale(1.1875)">
+        <circle cx="0" cy="0" r="8" fill="#ffd37e" />
+        <path d="M-3.8 0l2.7 2.8 5-5.8" fill="none" stroke="#14211d" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-tick fo-result-1" />
+      </g>
+      <rect x="17" y="74.4" width="59" height="7.2" rx="2" fill="#ffc14f" class="fo-ink" style="--j:2" opacity=".72" />
+      <path d="M20 78h46M20 85h65M20 91h43" fill="none" stroke="#56806e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".72" />
+      <path d="M75 78H103Q110 78 113 81.5T125 85H138" fill="none" stroke="#b3daca" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".68" />
+      <path d="M75 78H103Q110 78 113 81.5T125 85H138" fill="none" stroke="#ffd178" stroke-width="2.95" stroke-linecap="round" stroke-linejoin="round" class="fo-check-wire" style="--k:2" pathLength="100" stroke-dasharray="14 86" />
+      <circle cx="75" cy="78" r="2.6" fill="#eaa637" />
+      <g transform="translate(150 85) scale(1.1875)">
+        <circle cx="0" cy="0" r="8" fill="#ffd37e" />
+        <path d="M-3.8 0l2.7 2.8 5-5.8" fill="none" stroke="#14211d" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-tick fo-result-2" />
+      </g>
+      <g class="fo-beam">
+        <rect x="11" y="8" width="85" height="15" rx="0" fill="url(#scanner)" />
+        <rect x="6" y="22" width="95" height="2.2" rx="1.1" fill="#ffb338" />
+      </g>
+    </g>
+
+    <g id="neural">
+      <path d="M7 10L39 4" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 10L39 4" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:0" />
+      <path d="M7 10L39 21.5" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 10L39 40.5" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 10L39 40.5" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:2" />
+      <path d="M7 10L39 58" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 31L39 4" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 31L39 21.5" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 31L39 21.5" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:2" />
+      <path d="M7 31L39 40.5" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 31L39 58" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 31L39 58" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:4" />
+      <path d="M7 52L39 4" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 52L39 4" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:2" />
+      <path d="M7 52L39 21.5" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 52L39 40.5" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M7 52L39 40.5" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:4" />
+      <path d="M7 52L39 58" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 4L71 17" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 4L71 17" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:2" />
+      <path d="M39 4L71 45" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 21.5L71 17" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 21.5L71 45" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 21.5L71 45" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:4" />
+      <path d="M39 40.5L71 17" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 40.5L71 17" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:4" />
+      <path d="M39 40.5L71 45" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 58L71 17" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 58L71 45" fill="none" stroke="#17261f" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" opacity=".48" />
+      <path d="M39 58L71 45" fill="none" stroke="#17261f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-neuron" stroke-dasharray="29 72" style="--j:6" />
+      <circle cx="7" cy="10" r="4.35" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(7 10) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:0" opacity="0" />
+      </g>
+      <circle cx="7" cy="31" r="4.35" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(7 31) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:1" opacity="0" />
+      </g>
+      <circle cx="7" cy="52" r="4.35" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(7 52) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:2" opacity="0" />
+      </g>
+      <circle cx="39" cy="4" r="4.35" fill="#ffe6ad" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(39 4) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:2" opacity="0" />
+      </g>
+      <circle cx="39" cy="21.5" r="4.35" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(39 21.5) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:3" opacity="0" />
+      </g>
+      <circle cx="39" cy="40.5" r="4.35" fill="#ffe6ad" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(39 40.5) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:4" opacity="0" />
+      </g>
+      <circle cx="39" cy="58" r="4.35" fill="#ffe6ad" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(39 58) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:5" opacity="0" />
+      </g>
+      <circle cx="71" cy="17" r="4.35" fill="#ffe6ad" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(71 17) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:4" opacity="0" />
+      </g>
+      <circle cx="71" cy="45" r="4.35" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+      <g transform="translate(71 45) scale(1)">
+        <circle cx="0" cy="0" r="3.8" fill="#fff6d8" class="fo-firing" style="--j:5" opacity="0" />
+      </g>
+    </g>
+
+    <g id="mining">
+      <path d="M3 16V4H16M66 4H79V16M79 37V49H66M16 49H3V37" fill="none" stroke="#17261f" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M15 15H61M15 23H68M15 31H56M15 39H45" fill="none" stroke="#17261f" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" />
+      <g class="fo-line">
+        <rect x="11" y="11" width="45" height="8" rx="2" fill="#fff6d3" opacity=".82" />
+        <path d="M15 15H51" fill="none" stroke="#17261f" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="52" cy="15" r="2" fill="#17261f" />
+      </g>
+    </g>
+
+    <g id="review">
+      <g transform="translate(0 0) scale(1)">
+        <rect x="1" y="2" width="13" height="13" rx="2.5" fill="#ffebae" stroke="#17261f" stroke-width="1.8" />
+        <path d="M4 8.5 7 11 13 4" fill="none" stroke="#17261f" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-tick fo-result-0" />
+        <path d="M23 8.5h49" fill="none" stroke="#17261f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g transform="translate(0 18) scale(1)">
+        <rect x="1" y="2" width="13" height="13" rx="2.5" fill="#ffebae" stroke="#17261f" stroke-width="1.8" />
+        <path d="M4 8.5 7 11 13 4" fill="none" stroke="#17261f" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-tick fo-result-1" />
+        <path d="M23 8.5h39" fill="none" stroke="#17261f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g transform="translate(0 36) scale(1)">
+        <rect x="1" y="2" width="13" height="13" rx="2.5" fill="#ffebae" stroke="#17261f" stroke-width="1.8" />
+        <path d="M4 8.5 7 11 13 4" fill="none" stroke="#17261f" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" pathLength="100" class="fo-tick fo-result-2" />
+        <path d="M23 8.5h54" fill="none" stroke="#17261f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </g>
+
+    <g id="shelf">
+      <g transform="translate(2 1) scale(1)">
+        <g class="fo-other" style="--j:0">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(37.4 1) scale(1)">
+        <g class="fo-other" style="--j:1">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(72.8 1) scale(1)">
+        <g class="fo-kept" style="--j:2">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#ffc552" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(108.2 1) scale(1)">
+        <g class="fo-other" style="--j:3">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(143.6 1) scale(1)">
+        <g class="fo-other" style="--j:4">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(179 1) scale(1)">
+        <g class="fo-other" style="--j:5">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(214.4 1) scale(1)">
+        <g class="fo-other" style="--j:6">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(2 37) scale(1)">
+        <g class="fo-other" style="--j:7">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(37.4 37) scale(1)">
+        <g class="fo-other" style="--j:8">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(72.8 37) scale(1)">
+        <g class="fo-other" style="--j:9">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(108.2 37) scale(1)">
+        <g class="fo-other" style="--j:10">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(143.6 37) scale(1)">
+        <g class="fo-other" style="--j:11">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(179 37) scale(1)">
+        <g class="fo-kept" style="--j:12">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#ffc552" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(214.4 37) scale(1)">
+        <g class="fo-other" style="--j:13">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(2 73) scale(1)">
+        <g class="fo-other" style="--j:14">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(37.4 73) scale(1)">
+        <g class="fo-kept" style="--j:15">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#ffc552" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(72.8 73) scale(1)">
+        <g class="fo-other" style="--j:16">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(108.2 73) scale(1)">
+        <g class="fo-other" style="--j:17">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(143.6 73) scale(1)">
+        <g class="fo-kept" style="--j:18">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="#17261f" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#ffc552" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(179 73) scale(1)">
+        <g class="fo-other" style="--j:19">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(214.4 73) scale(1)">
+        <g class="fo-other" style="--j:20">
+          <path d="M3 0H15L23 8V28Q23 31 20 31H3Q0 31 0 28V3Q0 0 3 0Z" fill="none" stroke="#17261f" stroke-width="1.5" />
+          <path d="M15 0V8h8M5 11h11M5 16h12M5 21h7" fill="none" stroke="#17261f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      <g transform="translate(83 42) scale(1)">
+        <g class="fo-glass">
+          <path d="M16 15 38 35" fill="none" stroke="#17261f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="0" cy="0" r="26" fill="url(#glass)" stroke="#17261f" stroke-width="3.5" />
+          <path d="M-20-4A20 20 0 0 1-9-18" fill="none" stroke="#fffdf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <g transform="rotate(-8)">
+            <path d="M-10-15H3L12-6V12Q12 15 9 15H-10Q-13 15-13 12V-12Q-13-15-10-15Z" fill="#17261f" />
+            <path d="M3-14V-6h8M-7-3H5M-7 2H6M-7 7H1" fill="none" stroke="#ffcc65" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </defs>
+
+  <svg id="desktop" width="880" height="510" viewBox="0 0 880 510">
+    <g font-family="'IBM Plex Sans', Arial, sans-serif">
+      <rect x="0" y="0" width="582.67" height="510" rx="14" fill="url(#bottle)" />
+      <text x="25" y="56" font-family="Newsreader, Georgia, serif" font-size="40" letter-spacing="-.79" fill="#fffaf6">Currently <tspan font-style="italic">working on</tspan>
+      </text>
+      <text x="26" y="93" font-size="21.7" font-weight="600" fill="#fffaf6" letter-spacing="-.34">Can other researchers find and reuse a trial’s data?</text>
+      <text x="26" y="120" font-size="17.2" font-weight="400" fill="#e4f4eb" letter-spacing="-.13">I use AI to find data sharing statements and check</text>
+      <text x="26" y="142.8" font-size="17.2" font-weight="400" fill="#e4f4eb" letter-spacing="-.13">trial reports against CONSORT guidelines.</text>
+      <rect x="26" y="168" width="259.335" height="166" rx="12" fill="#06281e" opacity=".12" />
+      <rect x="26" y="166" width="259.335" height="166" rx="12" fill="url(#jade)" stroke="#d6fbe8" stroke-opacity="0.235" stroke-width="1.15" />
+      <rect x="297.335" y="168" width="259.335" height="166" rx="12" fill="#06281e" opacity=".12" />
+      <rect x="297.335" y="166" width="259.335" height="166" rx="12" fill="url(#jade2)" stroke="#d6fbe8" stroke-opacity="0.235" stroke-width="1.15" />
+      <g transform="translate(47.867 186) scale(0.98)">
+        <use href="#sharing" />
+      </g>
+      <g transform="translate(319.2025 186) scale(0.98)">
+        <use href="#reuse" />
+      </g>
+      <text x="44" y="280" font-size="19.8" font-weight="600" fill="#fffaf6" letter-spacing="-.25">Data sharing</text>
+      <text x="315.335" y="280" font-size="19.8" font-weight="600" fill="#fffaf6" letter-spacing="-.25">Data reuse</text>
+      <text x="44" y="305" font-size="16.55" font-weight="400" fill="#e4f4eb">Who can access the data?</text>
+      <text x="315.335" y="305" font-size="16.55" font-weight="400" fill="#e4f4eb">Were existing data used?</text>
+      <rect x="26" y="346" width="530.67" height="140" rx="12" fill="#06281e" opacity=".12" />
+      <rect x="26" y="344" width="530.67" height="140" rx="12" fill="url(#jade2)" stroke="#d6fbe8" stroke-opacity="0.235" stroke-width="1.15" />
+      <text x="44" y="404" font-size="20.3" font-weight="600" fill="#fffaf6" letter-spacing="-.25">CONSORT adherence</text>
+      <text x="44" y="433" font-size="16.9" font-weight="400" fill="#e4f4eb">What did the authors report?</text>
+      <g transform="translate(340.67 353.545) scale(1.13)">
+        <use href="#report" />
+      </g>
+      <g transform="translate(594.67 0) scale(1)">
+        <rect x="0" y="0" width="285.33" height="510" rx="14" fill="url(#sun)" />
+        <text x="21" y="51" font-family="Newsreader, Georgia, serif" font-size="29" fill="#14211d" letter-spacing="-.79">Currently <tspan font-style="italic">learning</tspan>
+        </text>
+        <rect x="22" y="79" width="241.33" height="106" rx="12" fill="#a56b15" opacity=".12" />
+        <rect x="22" y="77" width="241.33" height="106" rx="12" fill="url(#maize)" stroke="#fff1c3" stroke-opacity="0.51" stroke-width="1.15" />
+        <g transform="translate(33 104.425) scale(0.825)">
+          <use href="#neural" />
+        </g>
+        <text x="111" y="127" font-size="16.8" font-weight="600" fill="#14211d" letter-spacing="-.32">Machine learning</text>
+        <text x="111" y="149" font-size="14.66" font-weight="400" fill="#323021" letter-spacing="-.19">for literature reviews</text>
+        <rect x="22" y="195" width="115.665" height="165" rx="12" fill="#a56b15" opacity=".12" />
+        <rect x="22" y="193" width="115.665" height="165" rx="12" fill="url(#maize2)" stroke="#fff1c3" stroke-opacity="0.51" stroke-width="1.15" />
+        <g transform="translate(46.2945 208.732) scale(0.818)">
+          <use href="#mining" />
+        </g>
+        <text x="79.8325" y="287" font-size="16.35" font-weight="600" fill="#14211d" text-anchor="middle" letter-spacing="-.18">Text mining</text>
+        <text x="79.8325" y="308" font-size="14.54" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">for biomedical</text>
+        <text x="79.8325" y="325.92" font-size="14.54" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">research</text>
+        <rect x="147.665" y="195" width="115.665" height="165" rx="12" fill="#a56b15" opacity=".12" />
+        <rect x="147.665" y="193" width="115.665" height="165" rx="12" fill="url(#maize2)" stroke="#fff1c3" stroke-opacity="0.51" stroke-width="1.15" />
+        <g transform="translate(172.7775 208.732) scale(0.818)">
+          <use href="#review" />
+        </g>
+        <text x="205.4975" y="277" font-size="16.35" font-weight="600" fill="#14211d" text-anchor="middle" letter-spacing="-.18">Systematic</text>
+        <text x="205.4975" y="296" font-size="16.35" font-weight="600" fill="#14211d" text-anchor="middle" letter-spacing="-.18">reviews</text>
+        <text x="205.4975" y="317" font-size="14.54" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">in clinical</text>
+        <text x="205.4975" y="334.92" font-size="14.54" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">research</text>
+        <g transform="translate(22.665 379) scale(1)">
+          <use href="#shelf" />
+        </g>
+      </g>
+    </g>
+  </svg>
+
+  <svg id="phone" width="400" height="1084" x="900" viewBox="0 0 400 1084">
+    <g font-family="'IBM Plex Sans', Arial, sans-serif">
+      <rect x="0" y="0" width="400" height="534" rx="14" fill="url(#bottle)" />
+      <text x="22" y="52" font-family="Newsreader, Georgia, serif" font-size="34" letter-spacing="-.79" fill="#fffaf6">Currently <tspan font-style="italic">working on</tspan>
+      </text>
+      <text x="23" y="87" font-size="19.9" font-weight="600" fill="#fffaf6" letter-spacing="-.34">Can other researchers find and reuse</text>
+      <text x="23" y="111" font-size="19.9" font-weight="600" fill="#fffaf6" letter-spacing="-.34">a trial’s data?</text>
+      <text x="23" y="140" font-size="16.6" font-weight="400" fill="#e4f4eb" letter-spacing="-.13">I use AI to find data sharing statements and</text>
+      <text x="23" y="162" font-size="16.6" font-weight="400" fill="#e4f4eb" letter-spacing="-.13">check trial reports against CONSORT guidelines.</text>
+      <rect x="23" y="193" width="171" height="169" rx="12" fill="#06281e" opacity=".12" />
+      <rect x="23" y="191" width="171" height="169" rx="12" fill="url(#jade)" stroke="#d6fbe8" stroke-opacity="0.235" stroke-width="1.15" />
+      <rect x="206" y="193" width="171" height="169" rx="12" fill="#06281e" opacity=".12" />
+      <rect x="206" y="191" width="171" height="169" rx="12" fill="url(#jade2)" stroke="#d6fbe8" stroke-opacity="0.235" stroke-width="1.15" />
+      <g transform="translate(38.32 209) scale(0.638)">
+        <use href="#sharing" />
+      </g>
+      <g transform="translate(221.32 209) scale(0.638)">
+        <use href="#reuse" />
+      </g>
+      <text x="37" y="284" font-size="18.4" font-weight="600" fill="#fffaf6" letter-spacing="-.25">Data sharing</text>
+      <text x="220" y="284" font-size="18.4" font-weight="600" fill="#fffaf6" letter-spacing="-.25">Data reuse</text>
+      <text x="37" y="309" font-size="15.6" font-weight="400" fill="#e4f4eb">Who can access</text>
+      <text x="37" y="329" font-size="15.6" font-weight="400" fill="#e4f4eb">the data?</text>
+      <text x="220" y="309" font-size="15.6" font-weight="400" fill="#e4f4eb">Were existing</text>
+      <text x="220" y="329" font-size="15.6" font-weight="400" fill="#e4f4eb">data used?</text>
+      <rect x="23" y="374" width="354" height="139" rx="12" fill="#06281e" opacity=".12" />
+      <rect x="23" y="372" width="354" height="139" rx="12" fill="url(#jade2)" stroke="#d6fbe8" stroke-opacity="0.235" stroke-width="1.15" />
+      <text x="37" y="418" font-size="18.8" font-weight="600" fill="#fffaf6" letter-spacing="-.25">CONSORT</text>
+      <text x="37" y="440" font-size="18.8" font-weight="600" fill="#fffaf6" letter-spacing="-.25">adherence</text>
+      <text x="37" y="468" font-size="15.4" font-weight="400" fill="#e4f4eb">What did the</text>
+      <text x="37" y="487" font-size="15.4" font-weight="400" fill="#e4f4eb">authors report?</text>
+      <g transform="translate(201 388.8025) scale(0.985)">
+        <use href="#report" />
+      </g>
+      <g transform="translate(0 546) scale(1)">
+        <rect x="0" y="0" width="400" height="538" rx="14" fill="url(#sun)" />
+        <text x="22" y="52" font-family="Newsreader, Georgia, serif" font-size="34" fill="#14211d" letter-spacing="-.79">Currently <tspan font-style="italic">learning</tspan>
+        </text>
+        <rect x="23" y="79" width="354" height="115" rx="12" fill="#a56b15" opacity=".12" />
+        <rect x="23" y="77" width="354" height="115" rx="12" fill="url(#maize)" stroke="#fff1c3" stroke-opacity="0.51" stroke-width="1.15" />
+        <g transform="translate(38 98.97) scale(1.13)">
+          <use href="#neural" />
+        </g>
+        <text x="144" y="131" font-size="20.5" font-weight="600" fill="#14211d" letter-spacing="-.32">Machine learning</text>
+        <text x="144" y="156" font-size="16.9" font-weight="400" fill="#323021" letter-spacing="-.19">for literature reviews</text>
+        <rect x="23" y="204" width="172" height="176" rx="12" fill="#a56b15" opacity=".12" />
+        <rect x="23" y="202" width="172" height="176" rx="12" fill="url(#maize2)" stroke="#fff1c3" stroke-opacity="0.51" stroke-width="1.15" />
+        <g transform="translate(66.36 219.96) scale(1.04)">
+          <use href="#mining" />
+        </g>
+        <text x="109" y="307" font-size="18.1" font-weight="600" fill="#14211d" text-anchor="middle" letter-spacing="-.18">Text mining</text>
+        <text x="109" y="328" font-size="15.87" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">for biomedical</text>
+        <text x="109" y="345.92" font-size="15.87" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">research</text>
+        <rect x="205" y="204" width="172" height="176" rx="12" fill="#a56b15" opacity=".12" />
+        <rect x="205" y="202" width="172" height="176" rx="12" fill="url(#maize2)" stroke="#fff1c3" stroke-opacity="0.51" stroke-width="1.15" />
+        <g transform="translate(249.4 219.96) scale(1.04)">
+          <use href="#review" />
+        </g>
+        <text x="291" y="297" font-size="18.1" font-weight="600" fill="#14211d" text-anchor="middle" letter-spacing="-.18">Systematic</text>
+        <text x="291" y="316" font-size="18.1" font-weight="600" fill="#14211d" text-anchor="middle" letter-spacing="-.18">reviews</text>
+        <text x="291" y="337" font-size="15.87" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">in clinical</text>
+        <text x="291" y="354.92" font-size="15.87" font-weight="400" fill="#323021" text-anchor="middle" letter-spacing="-.15">research</text>
+        <g transform="translate(60.8 393) scale(1.16)">
+          <use href="#shelf" />
+        </g>
+      </g>
+    </g>
+  </svg>
+</svg>
